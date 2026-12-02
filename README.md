@@ -1,14 +1,43 @@
 # Iris Bikinis
 
-E-commerce de Iris Bikinis: Next.js (App Router) + TypeScript + MySQL (Drizzle).
-
-> Estado: **Fase 0**, con la arquitectura y la dirección visual definidas. El código arranca en la Fase 1.
+E-commerce de Iris Bikinis: Next.js 16 (App Router) + TypeScript + MySQL/MariaDB (Drizzle ORM).
 
 - Arquitectura y modelo de datos: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Dirección visual: [docs/DESIGN.md](docs/DESIGN.md)
 
-## Requisitos locales
-- Node.js 22 LTS
-- MySQL 8 (local o en Docker)
+## Correr en local
 
-Las instrucciones para correrlo y desplegarlo se completan en las Fases 1 y 6.
+Requisitos: Node.js 22 y una base MySQL 8 o MariaDB 10.11+ (local o remota).
+
+```bash
+npm install
+cp .env.example .env          # completá DATABASE_URL y SESSION_SECRET
+npm run db:migrate            # crea las tablas
+npm run db:seed               # configuración por defecto y categorías base
+npm run admin:create -- --email tu@mail.com --name "Tu nombre"
+npm run dev
+```
+
+- Tienda: http://localhost:3000
+- Panel: http://localhost:3000/admin
+
+Para generar un `SESSION_SECRET`:
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+## Scripts
+
+| Script | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` / `npm start` | Build y servidor de producción |
+| `npm run db:generate` | Genera una migración nueva a partir de `src/server/db/schema.ts` |
+| `npm run db:migrate` | Aplica las migraciones pendientes |
+| `npm run db:seed` | Datos iniciales (no pisa lo existente) |
+| `npm run admin:create` | Crea o actualiza el usuario de la dueña |
+| `npm test` | Tests (Vitest) |
+| `npm run typecheck` / `npm run lint` | Chequeos estáticos |
+
+## Despliegue
+La guía de Hostinger se completa en la Fase 6.
