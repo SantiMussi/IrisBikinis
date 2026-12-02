@@ -4,6 +4,7 @@ import { StarfishArt } from "@/components/store/art";
 import { storeSettings } from "@/server/store-settings";
 
 export const metadata: Metadata = { title: "Finalizar compra", robots: { index: false } };
+export const revalidate = 300;
 
 /** Provisorio hasta la Fase 4 (checkout con transferencia). */
 export default async function CheckoutPage() {
