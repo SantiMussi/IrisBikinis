@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useTransition } from "react";
 import type { ActionResult } from "@/lib/action-result";
+import { useConfirm } from "../confirm-dialog";
 import { Button, Card } from "../ui";
 import { PhotoUploader } from "./photo-uploader";
 
@@ -25,6 +26,7 @@ export function ImagesManager({
   moveAction: (imageId: number, direction: -1 | 1) => Promise<void>;
 }) {
   const [pending, startTransition] = useTransition();
+  const [confirm, dialog] = useConfirm();
 
   return (
     <Card
@@ -73,8 +75,9 @@ export function ImagesManager({
                     size="sm"
                     variant="ghost"
                     aria-label="Borrar foto"
-                    onClick={() => {
-                      if (window.confirm("¿Borrar esta foto?")) startTransition(() => deleteAction(img.id));
+                    onClick={async () => {
+                      if (await confirm({ title: "¿Borrar esta foto?", message: "Se saca del producto y no se puede recuperar.", confirmLabel: "Borrar foto" }))
+                        startTransition(() => deleteAction(img.id));
                     }}
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
@@ -87,6 +90,7 @@ export function ImagesManager({
           ))}
         </ul>
       )}
+      {dialog}
     </Card>
   );
 }

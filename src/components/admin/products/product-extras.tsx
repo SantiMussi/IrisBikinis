@@ -3,6 +3,7 @@
 import { useActionState, useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import { KIND_LABELS, type ProductKind } from "@/server/db/enums";
+import { useConfirm } from "../confirm-dialog";
 import { Button, Card, Checkbox, FormMessage, SubmitButton } from "../ui";
 
 /* ───────── Partes de un conjunto armado ───────── */
@@ -187,6 +188,7 @@ export function SizeGuideEditor({
 
 export function DeleteProduct({ action }: { action: () => Promise<void> }) {
   const [pending, start] = useTransition();
+  const [confirm, dialog] = useConfirm();
   return (
     <Card title="Borrar producto" description="Si ya se vendió, se archiva en lugar de borrarse, para no perder el historial de pedidos.">
       <div>
@@ -194,14 +196,20 @@ export function DeleteProduct({ action }: { action: () => Promise<void> }) {
           type="button"
           variant="danger"
           disabled={pending}
-          onClick={() => {
-            if (window.confirm("¿Seguro? Si el producto no tiene ventas se borra junto con sus fotos y no se puede deshacer.")) {
+          onClick={async () => {
+            const ok = await confirm({
+              title: "¿Borrar este producto?",
+              message: "Si no tiene ventas se borra junto con sus fotos y no se puede deshacer. Si ya se vendió, queda archivado.",
+              confirmLabel: "Sí, borrar",
+            });
+            if (ok) {
               start(() => action());
             }
           }}
         >
           {pending ? "Borrando…" : "Borrar producto"}
         </Button>
+        {dialog}
       </div>
     </Card>
   );

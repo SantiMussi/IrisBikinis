@@ -1,24 +1,38 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import type { OrderStatus } from "@/server/db/enums";
+import { useConfirm, type ConfirmOptions } from "./confirm-dialog";
 import { FormMessage, SubmitButton, inputClass, textareaClass } from "./ui";
 
 type Act = (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
 
-function ActionForm({ action, children, confirm }: { action: Act; children: React.ReactNode; confirm?: string }) {
+function ActionForm({ action, children, confirm }: { action: Act; children: React.ReactNode; confirm?: ConfirmOptions }) {
   const [state, formAction] = useActionState(action, {});
+  const [ask, dialog] = useConfirm();
+  const confirmed = useRef(false);
   return (
     <form
       action={formAction}
-      onSubmit={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
+      onSubmit={async (e) => {
+        if (!confirm || confirmed.current) {
+          confirmed.current = false;
+          return;
+        }
+        e.preventDefault();
+        const form = e.currentTarget;
+        const submitter = (e.nativeEvent as SubmitEvent).submitter;
+        if (await ask(confirm)) {
+          confirmed.current = true;
+          form.requestSubmit(submitter instanceof HTMLButtonElement ? submitter : undefined);
+        }
       }}
       className="flex flex-col gap-3"
     >
       {children}
       <FormMessage state={state} />
+      {dialog}
     </form>
   );
 }
@@ -37,7 +51,13 @@ export function OrderActions({
   return (
     <div className="flex flex-col gap-6">
       {(status === "PENDING_PAYMENT" || status === "EXPIRED") && (
-        <ActionForm action={actions.paid} confirm="¿Confirmás que recibiste la transferencia? Le llega un mail a la clienta.">
+        <ActionForm action={actions.paid}           confirm={{
+            title: "¿Te llegó la transferencia?",
+            message: "Se marca como pagado y le llega un mail a la clienta avisándole.",
+            confirmLabel: "Sí, está pagado",
+            tone: "primary",
+          }}
+        >
           <p className="text-sm text-marea-suave">
             {status === "EXPIRED"
               ? "Venció, pero si te pagó igual podés confirmarlo (si todavía hay stock)."
@@ -68,7 +88,14 @@ export function OrderActions({
         <details className="rounded-xl border border-linea p-4">
           <summary className="cursor-pointer text-sm text-alerta">Cancelar pedido</summary>
           <div className="mt-3">
-            <ActionForm action={actions.cancel} confirm="¿Cancelar el pedido? El stock vuelve a estar disponible.">
+            <ActionForm action={actions.cancel} 
+              confirm={{
+                title: "¿Cancelar este pedido?",
+                message: "El stock vuelve a quedar disponible para la venta. No se puede deshacer.",
+                confirmLabel: "Sí, cancelar",
+                cancelLabel: "No, dejarlo",
+              }}
+            >
               <textarea name="note" placeholder="Motivo (opcional, queda en el historial)" className={`${textareaClass} min-h-16`} />
               <SubmitButton pendingText="Cancelando…">Cancelar pedido</SubmitButton>
             </ActionForm>

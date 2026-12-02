@@ -206,3 +206,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ib-splash { display: none; }
 }
+
+/* Diálogo de confirmación del panel */
+@media (prefers-reduced-motion: no-preference) {
+  .ib-dialog[open] { animation: ib-dialog-in 0.28s cubic-bezier(0.2, 0.9, 0.25, 1.15); }
+  .ib-dialog[open]::backdrop { animation: ib-fade 0.2s ease-out; }
+  .ib-dialog[open] .ib-dialog-icon { animation: ib-pop 0.4s 0.08s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+}
+@keyframes ib-dialog-in { from { opacity: 0; transform: translateY(16px) scale(0.95); } to { opacity: 1; transform: none; } }

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/action-result";
+import { useConfirm } from "./confirm-dialog";
 import { Badge, Button, Card, Checkbox, Field, FormMessage, SubmitButton, inputClass, textareaClass } from "./ui";
 
 export type TaxonomyItem = {
@@ -101,6 +102,7 @@ export function TaxonomyManager({
 }) {
   const [editing, setEditing] = useState<number | null>(null);
   const [pending, start] = useTransition();
+  const [confirm, dialog] = useConfirm();
 
   return (
     <div className="flex flex-col gap-6">
@@ -139,8 +141,9 @@ export function TaxonomyManager({
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => {
-                          if (window.confirm(`¿Borrar "${item.name}"? Los productos no se borran.`)) start(() => remove(item.id));
+                        onClick={async () => {
+                          if (await confirm({ title: `¿Borrar “${item.name}”?`, message: "Los productos no se borran: solo dejan de estar agrupados acá.", confirmLabel: "Borrar" }))
+                            start(() => remove(item.id));
                         }}
                       >
                         Borrar
@@ -153,6 +156,7 @@ export function TaxonomyManager({
           </ul>
         )}
       </Card>
+      {dialog}
     </div>
   );
 }
