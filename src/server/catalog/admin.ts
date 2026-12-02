@@ -210,6 +210,11 @@ export async function updateProduct(id: number, input: ProductInput) {
   });
 }
 
+/** Saca un producto del archivo: vuelve publicado o como borrador. */
+export async function unarchiveProduct(id: number, to: "ACTIVE" | "DRAFT") {
+  await getDb().update(products).set({ status: to }).where(eq(products.id, id));
+}
+
 /** Si el producto ya se vendió, se archiva en vez de borrarse, para no romper el historial. */
 export async function deleteOrArchiveProduct(id: number): Promise<"deleted" | "archived"> {
   const db = getDb();

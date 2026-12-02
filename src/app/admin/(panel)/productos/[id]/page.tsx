@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ImagesManager } from "@/components/admin/products/images-manager";
 import { OptionsEditor } from "@/components/admin/products/options-editor";
-import { ComponentsPicker, DeleteProduct, SizeGuideEditor } from "@/components/admin/products/product-extras";
+import { ArchivedNotice, ComponentsPicker, DeleteProduct, SizeGuideEditor } from "@/components/admin/products/product-extras";
 import { ProductForm } from "@/components/admin/products/product-form";
 import { VariantsTable } from "@/components/admin/products/variants-table";
 import { Badge, PageHeader } from "@/components/admin/ui";
@@ -21,6 +21,7 @@ import {
   saveVariantsAction,
   updateImageAction,
   updateProductAction,
+  unarchiveProductAction,
   uploadImagesAction,
 } from "../actions";
 
@@ -31,7 +32,7 @@ export default async function EditProductPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; archivado?: string; fotos?: string }>;
+  searchParams: Promise<{ creado?: string; archivado?: string; desarchivado?: string; fotos?: string }>;
 }) {
   await requireAdmin();
   const id = Number((await params).id);
@@ -80,9 +81,15 @@ export default async function EditProductPage({
           El producto se creó, pero alguna foto no se pudo guardar. Probá subirla de nuevo en la sección Fotos: ahí te dice el motivo.
         </p>
       )}
-      {flags.archivado && (
+      {flags.archivado && product.status === "ARCHIVED" && (
         <p role="status" className="rounded-xl bg-concha/40 px-4 py-3 text-sm">
-          Este producto ya tiene ventas, así que se archivó en lugar de borrarse. No se muestra en la tienda.
+          Este producto ya tiene ventas, así que se archivó en lugar de borrarse.
+        </p>
+      )}
+      {product.status === "ARCHIVED" && <ArchivedNotice action={unarchiveProductAction.bind(null, id)} />}
+      {flags.desarchivado && product.status !== "ARCHIVED" && (
+        <p role="status" className="rounded-xl bg-laguna-clara/60 px-4 py-3 text-sm">
+          {product.status === "ACTIVE" ? "Listo, el producto volvió a la tienda." : "Listo, el producto quedó como borrador. Publicalo cuando quieras desde Estado."}
         </p>
       )}
 
@@ -119,6 +126,7 @@ export default async function EditProductPage({
       />
 
       <ProductForm
+        key={product.status}
         action={updateProductAction.bind(null, id)}
         initial={{
           name: product.name,
@@ -143,7 +151,7 @@ export default async function EditProductPage({
       />
 
       <SizeGuideEditor action={saveSizeGuideAction.bind(null, id)} initial={product.sizeGuide ?? null} />
-      <DeleteProduct action={deleteProductAction.bind(null, id)} />
+      {product.status !== "ARCHIVED" && <DeleteProduct action={deleteProductAction.bind(null, id)} />}
     </div>
   );
 }

@@ -214,3 +214,37 @@ export function DeleteProduct({ action }: { action: () => Promise<void> }) {
     </Card>
   );
 }
+
+/* ───────── Archivado ───────── */
+
+export function ArchivedNotice({ action }: { action: (to: "ACTIVE" | "DRAFT") => Promise<void> }) {
+  const [pending, start] = useTransition();
+  const [target, setTarget] = useState<"ACTIVE" | "DRAFT" | null>(null);
+  const run = (to: "ACTIVE" | "DRAFT") => {
+    setTarget(to);
+    start(() => action(to));
+  };
+  return (
+    <div role="status" className="flex flex-col gap-4 rounded-2xl border border-concha bg-concha/25 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-concha/60 text-alerta" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 7h18v3H3zM5 10v9h14v-9M10 14h4" />
+          </svg>
+        </span>
+        <div className="flex flex-col gap-0.5">
+          <span className="font-display text-lg leading-tight">Este producto está archivado</span>
+          <span className="text-sm text-marea-suave">No se ve en la tienda. Sus ventas quedan en el historial de pedidos.</span>
+        </div>
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => run("DRAFT")}>
+          {pending && target === "DRAFT" ? "Guardando…" : "Pasar a borrador"}
+        </Button>
+        <Button type="button" size="sm" disabled={pending} onClick={() => run("ACTIVE")}>
+          {pending && target === "ACTIVE" ? "Publicando…" : "Desarchivar y publicar"}
+        </Button>
+      </div>
+    </div>
+  );
+}

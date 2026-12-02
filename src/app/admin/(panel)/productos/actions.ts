@@ -10,6 +10,7 @@ import {
   addProductImages,
   createProduct,
   deleteOrArchiveProduct,
+  unarchiveProduct,
   deleteProductImage,
   moveProductImage,
   revalidateStore,
@@ -174,4 +175,12 @@ export async function deleteProductAction(productId: number) {
   const result = await deleteOrArchiveProduct(idSchema.parse(productId));
   revalidateStore();
   redirect(result === "archived" ? `/admin/productos/${productId}?archivado=1` : "/admin/productos?borrado=1");
+}
+
+export async function unarchiveProductAction(productId: number, to: "ACTIVE" | "DRAFT") {
+  await requireAdmin();
+  const id = idSchema.parse(productId);
+  await unarchiveProduct(id, to === "ACTIVE" ? "ACTIVE" : "DRAFT");
+  revalidateStore();
+  redirect(`/admin/productos/${id}?desarchivado=${to === "ACTIVE" ? "publicado" : "borrador"}`);
 }
