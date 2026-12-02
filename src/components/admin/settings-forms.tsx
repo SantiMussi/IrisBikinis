@@ -113,16 +113,36 @@ export function ShippingForm({ initial, save }: { initial: Settings<"shipping">;
             <Checkbox name="deliveryEnabled" defaultChecked={initial.deliveryEnabled} label="Ofrecer envío a domicilio" />
             <div className="flex flex-col gap-2">
               <span className="text-sm font-medium">Zonas y costos</span>
+              {zones.length > 0 && (
+                <div className="grid grid-cols-[minmax(0,1fr)_8.5rem_2.75rem] gap-2 text-xs text-marea-suave sm:grid-cols-[minmax(0,1fr)_11rem_2.75rem]">
+                  <span className="pl-1">Zona</span>
+                  <span className="pl-1">Costo de envío</span>
+                </div>
+              )}
               {zones.map((z, i) => (
-                <div key={z.key} className="flex gap-2">
+                <div key={z.key} className="grid grid-cols-[minmax(0,1fr)_8.5rem_2.75rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_2.75rem]">
                   <input type="hidden" name="zoneId" value={z.id} />
-                  <input name="zoneName" defaultValue={z.name} aria-label={`Zona ${i + 1}`} placeholder="Ej: CABA" className={`${inputClass} flex-1`} />
-                  <input name="zoneCost" defaultValue={z.cost} inputMode="numeric" aria-label={`Costo zona ${i + 1}`} placeholder="$" className={`${inputClass} w-32`} />
-                  <Button type="button" variant="ghost" aria-label="Quitar zona" onClick={() => setZones((prev) => prev.filter((p) => p.key !== z.key))}>
-                    ×
-                  </Button>
+                  <input name="zoneName" defaultValue={z.name} aria-label={`Zona ${i + 1}`} placeholder="Ej: CABA" className={inputClass} />
+                  <div className="relative">
+                    <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[15px] text-marea-suave" aria-hidden="true">
+                      $
+                    </span>
+                    <input name="zoneCost" defaultValue={z.cost || ""} inputMode="numeric" aria-label={`Costo zona ${i + 1}`} placeholder="0" className={`${inputClass} pl-8`} />
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Quitar zona ${z.name || i + 1}`}
+                    title="Quitar zona"
+                    onClick={() => setZones((prev) => prev.filter((p) => p.key !== z.key))}
+                    className="grid size-11 place-items-center rounded-full text-marea-suave transition hover:bg-concha/40 hover:text-alerta"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                    </svg>
+                  </button>
                 </div>
               ))}
+              {zones.length === 0 && <p className="text-sm text-marea-suave">No hay zonas. Agregá al menos una para ofrecer envío.</p>}
               <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setZones((prev) => [...prev, { id: "", name: "", cost: 0, key: `new-${Date.now()}` }])}>
                 + Agregar zona
               </Button>
