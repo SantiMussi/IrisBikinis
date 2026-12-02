@@ -13,7 +13,7 @@ export const productSchema = z
     slug: optionalText(160),
     kind: z.enum(PRODUCT_KINDS),
     status: z.enum(PRODUCT_STATUSES),
-    setMode: z.preprocess((v) => (v === "" ? null : v), z.enum(SET_MODES).nullable()),
+    setMode: z.preprocess((v) => (v === "" || v == null ? null : v), z.enum(SET_MODES).nullable()),
     price: money,
     compareAtPrice: optionalMoney,
     categoryId: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().positive().nullable()),

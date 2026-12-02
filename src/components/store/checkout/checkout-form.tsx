@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
 import type { CheckoutResult } from "@/app/(store)/checkout/actions";
+import { keepValues } from "@/lib/keep-values";
 import { formatARS } from "@/lib/money";
 import { quoteShipping, type ShippingSettings } from "@/lib/orders";
 import { PROVINCES } from "@/lib/schemas/checkout";
@@ -81,7 +82,7 @@ export function CheckoutForm({
   const payload = JSON.stringify(lines.map((l) => ({ productId: l.productId, variantIds: l.parts.map((p) => p.variantId), quantity: l.quantity })));
 
   return (
-    <form action={formAction} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16" noValidate>
+    <form onSubmit={keepValues(formAction)} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16" noValidate>
       <input type="hidden" name="lines" value={payload} />
       <input type="hidden" name="shippingMethod" value={method} />
 

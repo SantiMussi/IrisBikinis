@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { ActionResult } from "@/lib/action-result";
+import { keepValues } from "@/lib/keep-values";
 import type { Settings, SettingsKey } from "@/server/settings";
 import { Button, Card, Checkbox, Field, FormMessage, SubmitButton, inputClass, textareaClass } from "./ui";
 
@@ -20,14 +21,14 @@ function SettingsCard({
   description?: string;
   children: (fe: Record<string, string>) => React.ReactNode;
 }) {
-  const [state, action] = useActionState(save.bind(null, k), {});
+  const [state, action, pending] = useActionState(save.bind(null, k), {});
   return (
-    <form action={action} id={k}>
+    <form onSubmit={keepValues(action)} id={k}>
       <Card title={title} description={description}>
         <div className="flex flex-col gap-5">
           {children(state.fieldErrors ?? {})}
           <div className="flex flex-wrap items-center gap-4">
-            <SubmitButton>Guardar</SubmitButton>
+            <SubmitButton pending={pending}>Guardar</SubmitButton>
             <FormMessage state={state} />
           </div>
         </div>

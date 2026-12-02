@@ -13,5 +13,7 @@ export function fromZodError(err: ZodError): ActionResult {
     const key = issue.path.join(".") || "_";
     fieldErrors[key] ??= issue.message;
   }
-  return { error: "Revisá los campos marcados.", fieldErrors };
+  const first = err.issues[0]?.message;
+  // El primer motivo va en el mensaje general: si el campo no está a la vista, igual se entiende.
+  return { error: first ? `Revisá los campos marcados: ${first.replace(/\.$/, "")}.` : "Revisá los campos marcados.", fieldErrors };
 }

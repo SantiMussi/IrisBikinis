@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { ImagePrepError, prepareImage } from "@/lib/client-image";
+import { keepValues } from "@/lib/keep-values";
 import type { ActionResult } from "@/lib/action-result";
 import { KIND_LABELS, PRODUCT_KINDS, PRODUCT_STATUSES, STATUS_LABELS } from "@/server/db/enums";
 import { Card, Checkbox, Field, FormMessage, SubmitButton, inputClass, textareaClass } from "../ui";
@@ -61,7 +62,7 @@ export function ProductForm({
   withPhotos?: boolean;
 }) {
   const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([]);
-  const [state, formAction] = useActionState(async (prev: ActionResult, fd: FormData): Promise<ActionResult> => {
+  const [state, formAction, pending] = useActionState(async (prev: ActionResult, fd: FormData): Promise<ActionResult> => {
     fd.delete("images");
     if (withPhotos) {
       try {
@@ -77,7 +78,7 @@ export function ProductForm({
   const fe = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form onSubmit={keepValues(formAction)} className="flex flex-col gap-6">
       <Card title="Datos" description="Lo que ve la clienta en la tienda.">
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Nombre" htmlFor="name" error={fe.name} className="md:col-span-2">
@@ -203,7 +204,7 @@ export function ProductForm({
       )}
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-4 border-t border-linea bg-[#f6f4ec]/90 px-4 py-4 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border">
-        <SubmitButton>{submitLabel}</SubmitButton>
+        <SubmitButton pending={pending}>{submitLabel}</SubmitButton>
         <div className="min-w-0 flex-1">
           <FormMessage state={state} />
         </div>
