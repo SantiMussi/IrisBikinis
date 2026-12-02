@@ -52,6 +52,111 @@
   text-transform: uppercase;
 }
 
+/* ───────────── Movimiento (ver docs/DESIGN.md) ───────────── */
+
+@keyframes ib-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes ib-rise {
+  from { opacity: 0; transform: translateY(48px); clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; transform: none; clip-path: inset(-10% -5% -25% -5%); }
+}
+@keyframes ib-arch {
+  from { clip-path: inset(100% 0 0 0 round 999px 999px 2px 2px); }
+  to { clip-path: inset(0 0 0 0 round 999px 999px 2px 2px); }
+}
+@keyframes ib-draw { to { stroke-dashoffset: 0; } }
+@keyframes ib-star { from { opacity: 0; transform: scale(0.3) rotate(-120deg); } to { opacity: 1; transform: none; } }
+@keyframes ib-spin { to { transform: rotate(360deg); } }
+@keyframes ib-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@keyframes ib-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes ib-pulse {
+  0%, 100% { transform: scale(1) rotate(0); opacity: 0.7; }
+  50% { transform: scale(1.3) rotate(90deg); opacity: 1; }
+}
+@keyframes ib-drift { to { transform: translateX(-240px); } }
+@keyframes ib-marquee { to { transform: translateX(-50%); } }
+@keyframes ib-bubble {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(16px, -380px); }
+  100% { transform: translate(-8px, -780px); opacity: 0; }
+}
+@keyframes ib-pop { from { transform: scale(0.85); } to { transform: scale(1); } }
+@keyframes ib-shine { 0% { transform: translateX(-100%); } 45%, 100% { transform: translateX(100%); } }
+@keyframes ib-slide-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes ib-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ib-shimmer { to { background-position: -200% 0; } }
+
+@layer components {
+  .ib-in { animation: ib-up 0.9s var(--ease-ola) both; }
+  .ib-rise { animation: ib-rise 1.2s var(--ease-ola) 0.25s both; }
+  .ib-arch { animation: ib-arch 1.5s var(--ease-marea) 0.1s both; }
+  .ib-draw path { stroke-dasharray: 220; stroke-dashoffset: 220; animation: ib-draw 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.9s forwards; }
+  .ib-star { animation: ib-star 1.6s var(--ease-ola) 0.9s both, ib-spin 30s linear 2.5s infinite; }
+  .ib-float { animation: ib-float 7s ease-in-out infinite; }
+  .ib-bob { animation: ib-bob 6s ease-in-out infinite; }
+  .ib-bob-late { animation: ib-bob 6s ease-in-out 3s infinite; }
+  .ib-pulse { display: inline-block; animation: ib-pulse 3s ease-in-out infinite; }
+  .ib-wave { animation: ib-drift 16s linear infinite; }
+  .ib-marquee { animation: ib-marquee 30s linear infinite; }
+  .ib-marquee:hover { animation-play-state: paused; }
+  .ib-pop { animation: ib-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+  .ib-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .ib-bubbles span {
+    position: absolute; bottom: -40px; border-radius: 999px;
+    border: 1px solid rgb(250 249 243 / 0.4); animation: ib-bubble 16s linear infinite;
+  }
+
+  /* Tarjeta de producto */
+  .ib-card-img { transition: transform 0.8s var(--ease-ola), opacity 0.6s ease; }
+  .ib-card:hover .ib-card-img { transform: scale(1.04); }
+  .ib-card .ib-card-alt { opacity: 0; }
+  .ib-card:hover .ib-card-alt { opacity: 1; }
+  .ib-quick { transform: translateY(150%); transition: transform 0.45s var(--ease-ola); }
+  .ib-card:hover .ib-quick, .ib-card:focus-visible .ib-quick { transform: none; }
+  .ib-arrow { display: inline-block; transition: transform 0.3s var(--ease-ola); }
+  .ib-card:hover .ib-arrow, .ib-btn:hover .ib-arrow { transform: translateX(6px); }
+  .ib-coll-name { display: inline-block; transition: letter-spacing 0.7s var(--ease-ola), transform 0.7s var(--ease-ola); }
+  .ib-card:hover .ib-coll-name { letter-spacing: 0.06em; transform: translateY(-6px); }
+
+  .ib-btn { position: relative; overflow: hidden; transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease; }
+  .ib-btn:hover { transform: translateY(-1px); }
+  .ib-btn:active { transform: scale(0.98); }
+  .ib-shine:not(:disabled)::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, rgb(250 249 243 / 0.28) 50%, transparent 65%);
+    transform: translateX(-100%); animation: ib-shine 3.4s ease-in-out 1s infinite;
+  }
+
+  .ib-underline {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+    transition: background-size 0.35s ease; padding-bottom: 3px;
+  }
+  .ib-underline:hover, .ib-underline[aria-current="page"] { background-size: 100% 1px; }
+
+  .ib-skeleton {
+    background: linear-gradient(90deg, var(--color-arena) 25%, #f7f2e8 50%, var(--color-arena) 75%);
+    background-size: 200% 100%; animation: ib-shimmer 1.4s linear infinite;
+  }
+}
+
+/* Revelado al hacer scroll: solo donde el navegador lo soporta; si no, todo queda visible. */
+@supports (animation-timeline: view()) {
+  .ib-reveal { animation: ib-up linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+  .ib-parallax { animation: ib-parallax linear both; animation-timeline: scroll(); animation-range: 0 700px; }
+  @keyframes ib-parallax { to { transform: translateY(-80px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ib-reveal, .ib-parallax, .ib-wave, .ib-marquee, .ib-float, .ib-bob, .ib-bob-late, .ib-pulse,
+  .ib-star, .ib-bubbles span, .ib-shine::after { animation: none !important; }
+  .ib-bubbles { display: none; }
+  .ib-draw path { animation: none; stroke-dashoffset: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
