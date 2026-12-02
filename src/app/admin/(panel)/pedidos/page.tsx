@@ -66,13 +66,17 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 <th className="px-4 py-3 font-medium">Entrega</th>
                 <th className="px-4 py-3 text-right font-medium">Total</th>
                 <th className="px-4 py-3 font-medium">Fecha</th>
+                <th className="px-4 py-3">
+                  <span className="sr-only">Abrir</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((o) => (
-                <tr key={o.id} className="border-t border-linea hover:bg-arena/30">
+                <tr key={o.id} className="relative border-t border-linea transition-colors hover:bg-arena/40">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/pedidos/${o.id}`} className="font-medium underline-offset-4 hover:underline">
+                    {/* El link cubre toda la fila: se abre el pedido tocando en cualquier lado. */}
+                    <Link href={`/admin/pedidos/${o.id}`} className="font-medium underline underline-offset-4 after:absolute after:inset-0 after:content-['']">
                       {o.number}
                     </Link>
                   </td>
@@ -86,6 +90,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <td className="px-4 py-3">{o.shippingMethod === "PICKUP" ? "Retiro" : "Envío"}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{formatARS(o.total)}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-marea-suave">{dt.format(o.createdAt)}</td>
+                  <td className="px-4 py-3 text-right text-marea-suave" aria-hidden="true">
+                    Ver →
+                  </td>
                 </tr>
               ))}
             </tbody>
