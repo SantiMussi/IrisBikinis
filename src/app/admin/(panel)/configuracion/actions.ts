@@ -69,6 +69,7 @@ function readForm(key: SettingsKey, fd: FormData): unknown {
           .slice(0, 6),
         heroTitle: str(fd, "heroTitle"),
         heroSubtitle: str(fd, "heroSubtitle"),
+        about: str(fd, "about").replace(/\r\n/g, "\n"),
       };
   }
 }

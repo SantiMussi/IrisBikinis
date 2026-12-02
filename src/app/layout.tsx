@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
   title: { default: "Iris Bikinis · Bikinis para tus días de playa", template: "%s · Iris Bikinis" },
   description: "Bikinis y enterizas por partes: elegís tu talle arriba y abajo. Desde Castelar, con envíos a todo el país.",
+  applicationName: "Iris Bikinis",
+  openGraph: { type: "website", locale: "es_AR", siteName: "Iris Bikinis" },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

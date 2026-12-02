@@ -46,8 +46,22 @@ export default async function HomePage() {
     ? collections.slice(0, 3).map((c) => ({ href: `/coleccion/${c.slug}`, name: c.name, note: c.description, image: c.imagePath }))
     : categories.slice(0, 3).map((c) => ({ href: `/categoria/${c.slug}`, name: c.name, note: c.description, image: null as string | null }));
 
+  const site = (process.env.APP_URL ?? "").replace(/\/$/, "");
+  const orgLd = {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    name: "Iris Bikinis",
+    url: site || undefined,
+    logo: site ? `${site}/brand/logo.png` : undefined,
+    image: site ? `${site}/opengraph-image.png` : undefined,
+    address: { "@type": "PostalAddress", addressLocality: contact.location, addressCountry: "AR" },
+    sameAs: [`https://www.instagram.com/${contact.instagram}/`],
+    currenciesAccepted: "ARS",
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
       {/* ── Hero ── */}
       <section className={`${CONTAINER} flex flex-wrap items-center gap-12 pt-8`}>
         <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-7">

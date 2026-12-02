@@ -39,6 +39,12 @@ export const settingsSchemas = {
     announcement: z.array(z.string().max(80)).default(["Envíos a todo el país", "Pagás por transferencia"]),
     heroTitle: z.string().max(120).default("Bikinis para tus días de playa"),
     heroSubtitle: z.string().max(200).default("Desde Castelar a todo el país."),
+    about: z
+      .string()
+      .max(3000)
+      .default(
+        "Somos Iris, una marca de bikinis de Castelar.\n\nDiseñamos cada prenda por partes para que elijas tu talle arriba y abajo, y la combines como quieras.\n\nTenemos showroom en Castelar y hacemos envíos a todo el país.",
+      ),
   }),
 } as const;
 
