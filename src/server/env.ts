@@ -13,6 +13,9 @@ const schema = z.object({
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().default("Iris Bikinis <pedidos@example.com>"),
   STORAGE_DIR: z.string().default("./storage"),
+  /** Avisos de pedidos por WhatsApp (CallMeBot). Opcionales. */
+  CALLMEBOT_PHONE: z.string().optional(),
+  CALLMEBOT_APIKEY: z.string().optional(),
 });
 
 let cached: z.infer<typeof schema> | null = null;

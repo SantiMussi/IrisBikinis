@@ -2,6 +2,7 @@ import "server-only";
 import { formatARS } from "@/lib/money";
 import { env } from "@/server/env";
 import { sendMail } from "@/server/mail";
+import { notifyOwnerWhatsapp } from "@/server/notify/whatsapp";
 import { storeSettings } from "@/server/store-settings";
 import type { OrderFull } from "./service";
 
@@ -101,8 +102,12 @@ export async function sendOrderPaidEmail(full: OrderFull) {
   });
 }
 
-/** A la dueña: aviso de pedido nuevo o de comprobante subido. */
+/** A la dueña: aviso de pedido nuevo o de comprobante subido, por WhatsApp y por mail a la vez. */
 export async function notifyOwner(full: OrderFull, what: "nuevo" | "comprobante") {
+  await Promise.allSettled([notifyOwnerWhatsapp(full, what), notifyOwnerByMail(full, what)]);
+}
+
+async function notifyOwnerByMail(full: OrderFull, what: "nuevo" | "comprobante") {
   const contact = await storeSettings("contact");
   if (!contact.email) return false;
   const { order } = full;

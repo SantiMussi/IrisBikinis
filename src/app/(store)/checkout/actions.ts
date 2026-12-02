@@ -54,8 +54,7 @@ export async function placeOrderAction(_prev: CheckoutResult, fd: FormData): Pro
     after(async () => {
       const full = await getOrderById(created.id);
       if (!full) return;
-      await sendOrderCreatedEmail(full);
-      await notifyOwner(full, "nuevo");
+      await Promise.allSettled([sendOrderCreatedEmail(full), notifyOwner(full, "nuevo")]);
     });
     return { ok: true, url: `/pedido/${created.number}?t=${created.accessToken}&nuevo=1` };
   } catch (err) {
