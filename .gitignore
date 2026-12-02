@@ -1,0 +1,22 @@
+# deps / build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# uploads (se guardan fuera del repo en producción)
+storage/
+uploads/
+
+# misc
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
