@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { storeSettings } from "@/server/store-settings";
 import { Wave } from "./art";
-import { CONSUMER_DEFENSE_URL } from "./site-nav";
 
 const heading = "text-[11px] tracking-[0.3em] text-[#9DC3CB] uppercase";
 const pill = "ib-btn rounded-full border border-espuma px-5.5 py-3 text-xs tracking-[0.22em] uppercase hover:bg-espuma hover:text-marea";
@@ -25,16 +24,6 @@ export async function SiteFooter() {
             <Link href="/contacto" className={pill}>
               Contacto
             </Link>
-          </div>
-          {/* Obligatorios para tiendas online en Argentina: no quitar sin consultarlo. */}
-          <div className="flex flex-[1_1_220px] flex-col items-start gap-3">
-            <span className={heading}>¿Te arrepentiste?</span>
-            <Link href="/arrepentimiento" className={pill}>
-              Botón de arrepentimiento
-            </Link>
-            <a href={CONSUMER_DEFENSE_URL} target="_blank" rel="noopener noreferrer" className="ib-underline mt-1 text-xs font-light text-[#9DC3CB]">
-              Defensa de las y los consumidores
-            </a>
           </div>
         </div>
         <Wave stroke="#9DC3CB" height={24} className="opacity-50" />
