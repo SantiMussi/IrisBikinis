@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ImagePrepError, prepareImage } from "@/lib/client-image";
 import type { ActionResult } from "@/lib/action-result";
 import { KIND_LABELS, PRODUCT_KINDS, PRODUCT_STATUSES, STATUS_LABELS } from "@/server/db/enums";
 import { Card, Checkbox, Field, FormMessage, SubmitButton, inputClass, textareaClass } from "../ui";
@@ -49,14 +50,29 @@ export function ProductForm({
   categories,
   collections,
   submitLabel,
+  withPhotos = false,
 }: {
   action: (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
   initial: ProductFormValues;
   categories: Option[];
   collections: Option[];
   submitLabel: string;
+  /** Al crear: permite elegir fotos que se suben junto con el producto. */
+  withPhotos?: boolean;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([]);
+  const [state, formAction] = useActionState(async (prev: ActionResult, fd: FormData): Promise<ActionResult> => {
+    fd.delete("images");
+    if (withPhotos) {
+      try {
+        // Achicadas en el navegador para no pasar el límite del servidor.
+        for (const { file } of photos) fd.append("images", await prepareImage(file));
+      } catch (err) {
+        return { error: err instanceof ImagePrepError ? err.message : "No se pudieron preparar las fotos." };
+      }
+    }
+    return action(prev, fd);
+  }, {});
   const [kind, setKind] = useState(initial.kind);
   const fe = state.fieldErrors ?? {};
 
@@ -159,6 +175,32 @@ export function ProductForm({
           </Field>
         </div>
       </Card>
+
+      {withPhotos && (
+        <Card title="Fotos" description="Opcional: también podés sumarlas después. La primera es la principal. Se achican solas antes de subir.">
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            Elegir fotos (hasta 8)
+            <input
+              type="file"
+              multiple
+              accept="image/*"
+              onChange={(e) => {
+                for (const p of photos) URL.revokeObjectURL(p.preview);
+                setPhotos(Array.from(e.target.files ?? []).slice(0, 8).map((file) => ({ file, preview: URL.createObjectURL(file) })));
+              }}
+              className="text-sm file:mr-3 file:rounded-full file:border-0 file:bg-marea file:px-4 file:py-2 file:text-espuma"
+            />
+          </label>
+          {photos.length > 0 && (
+            <div className="mt-3 flex gap-2 overflow-x-auto">
+              {photos.map(({ preview, file }) => (
+                // eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:)
+                <img key={preview} src={preview} alt={file.name} className="h-24 w-20 shrink-0 rounded-md bg-white object-cover" />
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-4 border-t border-linea bg-[#f6f4ec]/90 px-4 py-4 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border">
         <SubmitButton>{submitLabel}</SubmitButton>

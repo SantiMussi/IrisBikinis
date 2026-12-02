@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import sharp from "sharp";
+import sharp, { type OutputInfo } from "sharp";
 import { env } from "@/server/env";
 
 /** Carpetas públicas (se sirven en /media). Los comprobantes van en "proofs", que nunca es pública. */
@@ -53,17 +53,36 @@ export async function storeImage(file: File, folder: "products" | "collections",
   const type = sniffFileType(buf);
   if (!type || type === "pdf") throw new UploadError("Formato no soportado. Subí JPG, PNG, WebP o AVIF.");
 
-  const { data, info } = await sharp(buf, { limitInputPixels: 50_000_000 })
-    .rotate()
-    .resize({ width: 2000, height: 2500, fit: "inside", withoutEnlargement: true })
-    .webp({ quality: 82 })
-    .toBuffer({ resolveWithObject: true });
+  let data: Buffer;
+  let info: OutputInfo;
+  try {
+    ({ data, info } = await sharp(buf, { limitInputPixels: 80_000_000 })
+      .rotate()
+      .resize({ width: 2000, height: 2500, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer({ resolveWithObject: true }));
+  } catch (err) {
+    console.error("[storage] sharp", err);
+    throw new UploadError("No se pudo procesar la imagen. Probá exportarla de nuevo como JPG.");
+  }
 
   const rel = path.posix.join(folder, subdir, `${randomBytes(10).toString("hex")}.webp`);
   const full = resolveStoragePath(rel);
   if (!full) throw new UploadError("Ruta inválida.");
-  await mkdir(/*turbopackIgnore: true*/ path.dirname(full), { recursive: true });
-  await writeFile(/*turbopackIgnore: true*/ full, data);
+  try {
+    await mkdir(/*turbopackIgnore: true*/ path.dirname(full), { recursive: true });
+    await writeFile(/*turbopackIgnore: true*/ full, data);
+  } catch (err) {
+    console.error("[storage] write", full, err);
+    const code = (err as NodeJS.ErrnoException).code;
+    throw new UploadError(
+      code === "EACCES" || code === "EPERM" || code === "EROFS"
+        ? "El servidor no tiene permiso para guardar fotos en la carpeta configurada (STORAGE_DIR)."
+        : code === "ENOSPC" || code === "EDQUOT"
+          ? "No queda espacio en el hosting para guardar fotos."
+          : "No se pudo guardar la foto en el servidor.",
+    );
+  }
   return { path: rel, width: info.width, height: info.height };
 }
 

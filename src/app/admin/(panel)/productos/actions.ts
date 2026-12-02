@@ -56,8 +56,19 @@ export async function createProductAction(_prev: ActionResult, formData: FormDat
   } catch (err) {
     return handleError(err);
   }
+  // Fotos elegidas al crear: si alguna falla, el producto queda creado y se avisa en la ficha.
+  const files = formData.getAll("images").filter((f): f is File => f instanceof File && f.size > 0).slice(0, 8);
+  let photosFailed = false;
+  if (files.length) {
+    try {
+      await addProductImages(id, files, null);
+    } catch (err) {
+      console.error(err);
+      photosFailed = true;
+    }
+  }
   revalidateStore();
-  redirect(`/admin/productos/${id}?creado=1`);
+  redirect(`/admin/productos/${id}?creado=1${photosFailed ? "&fotos=error" : ""}`);
 }
 
 export async function updateProductAction(productId: number, _prev: ActionResult, formData: FormData): Promise<ActionResult> {

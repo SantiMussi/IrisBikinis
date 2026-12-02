@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useTransition } from "react";
 import type { ActionResult } from "@/lib/action-result";
-import { Button, Card, FormMessage, SubmitButton, inputClass } from "../ui";
+import { Button, Card } from "../ui";
+import { PhotoUploader } from "./photo-uploader";
 
 type Img = { id: number; path: string; alt: string; optionValueId: number | null; width: number; height: number };
 type ColorValue = { id: number; label: string };
@@ -23,61 +24,14 @@ export function ImagesManager({
   deleteAction: (imageId: number) => Promise<void>;
   moveAction: (imageId: number, direction: -1 | 1) => Promise<void>;
 }) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const [previews, setPreviews] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
-  const [state, formAction] = useActionState(async (prev: ActionResult, fd: FormData) => {
-    const res = await uploadAction(prev, fd);
-    if (res.ok) {
-      formRef.current?.reset();
-      setPreviews([]);
-    }
-    return res;
-  }, {});
 
   return (
     <Card
       title="Fotos"
-      description="La primera es la principal y la segunda aparece al pasar el mouse. Formato 4:5 vertical. Se optimizan solas."
+      description="La primera es la principal y la segunda aparece al pasar el mouse. Ideal vertical 4:5. Podés subir directo las del celular: se achican y optimizan solas."
     >
-      <form ref={formRef} action={formAction} className="flex flex-col gap-4 rounded-xl border border-dashed border-laguna/50 bg-laguna-clara/20 p-4">
-        <div className="flex flex-wrap items-end gap-4">
-          <label className="flex min-w-60 flex-1 flex-col gap-1.5 text-sm font-medium">
-            Elegir fotos (JPG, PNG, WebP; hasta 10 MB cada una)
-            <input
-              type="file"
-              name="images"
-              multiple
-              accept="image/jpeg,image/png,image/webp,image/avif"
-              onChange={(e) => setPreviews(Array.from(e.target.files ?? []).map((f) => URL.createObjectURL(f)))}
-              className="text-sm file:mr-3 file:rounded-full file:border-0 file:bg-marea file:px-4 file:py-2 file:text-espuma"
-            />
-          </label>
-          {colorValues.length > 0 && (
-            <label className="flex flex-col gap-1.5 text-sm font-medium">
-              ¿De qué color son?
-              <select name="optionValueId" className={`${inputClass} w-48`} defaultValue="">
-                <option value="">De todos los colores</option>
-                {colorValues.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <SubmitButton pendingText="Subiendo…">Subir</SubmitButton>
-        </div>
-        {previews.length > 0 && (
-          <div className="flex gap-2 overflow-x-auto">
-            {previews.map((src) => (
-              // eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:)
-              <img key={src} src={src} alt="" className="h-24 w-20 rounded-md object-cover" />
-            ))}
-          </div>
-        )}
-        <FormMessage state={state} />
-      </form>
+      <PhotoUploader colorValues={colorValues} uploadAction={uploadAction} />
 
       {images.length === 0 ? (
         <p className="text-sm text-marea-suave">Todavía no hay fotos. Mientras tanto, la tienda muestra un dibujo de la prenda.</p>

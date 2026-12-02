@@ -31,7 +31,7 @@ export default async function EditProductPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; archivado?: string }>;
+  searchParams: Promise<{ creado?: string; archivado?: string; fotos?: string }>;
 }) {
   await requireAdmin();
   const id = Number((await params).id);
@@ -71,8 +71,13 @@ export default async function EditProductPage({
 
       {flags.creado && (
         <p role="status" className="rounded-xl bg-laguna-clara/60 px-4 py-3 text-sm">
-          Producto creado. Ahora sumá {composed ? "las partes del conjunto" : "talles, colores y stock"}, y después las
-          fotos. Cuando esté listo, cambiale el estado a “Publicado”.
+          Producto creado. Ahora sumá {composed ? "las partes del conjunto" : "talles, colores y stock"}
+          {data.images.length ? "" : " y las fotos"}. Cuando esté listo, cambiale el estado a “Publicado”.
+        </p>
+      )}
+      {flags.fotos === "error" && (
+        <p role="alert" className="rounded-xl bg-concha/40 px-4 py-3 text-sm">
+          El producto se creó, pero alguna foto no se pudo guardar. Probá subirla de nuevo en la sección Fotos: ahí te dice el motivo.
         </p>
       )}
       {flags.archivado && (

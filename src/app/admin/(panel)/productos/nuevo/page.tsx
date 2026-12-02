@@ -14,7 +14,7 @@ export default async function NewProductPage() {
     <div className="flex max-w-4xl flex-col gap-8">
       <PageHeader back={{ href: "/admin/productos", label: "Productos" }} title="Nuevo producto" />
       <p className="text-sm text-marea-suave">
-        Primero cargá los datos básicos. Después vas a poder sumar talles, colores, stock y fotos.
+        Cargá los datos básicos y, si querés, las fotos. Después sumás talles, colores y stock.
       </p>
       <ProductForm
         action={createProductAction}
@@ -22,6 +22,7 @@ export default async function NewProductPage() {
         categories={categories}
         collections={collections}
         submitLabel="Crear y seguir"
+        withPhotos
       />
     </div>
   );
