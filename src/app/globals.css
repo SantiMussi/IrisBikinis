@@ -169,3 +169,40 @@
 /* Fuentes playeras: Fraunces bien redondeada y con onda; Caveat sin itálica falsa. */
 .font-display { font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 420; }
 .font-accent { font-style: normal !important; font-weight: 600; letter-spacing: 0; }
+
+/* ───────────── Splash de entrada (una vez por sesión) ───────────── */
+.ib-splash {
+  position: fixed; inset: 0; z-index: 100; overflow: hidden; cursor: pointer;
+  background: var(--color-espuma);
+  display: grid; place-items: center;
+  animation: ib-splash-out 0.8s var(--ease-marea) 1.95s forwards;
+}
+.ib-splash[data-skip] { display: none; }
+.ib-splash-mark { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.ib-splash-star {
+  position: absolute; width: clamp(56px, 9vw, 92px); top: -18%; left: -22%;
+  animation: ib-star 1.1s var(--ease-ola) 0.05s both, ib-spin 6s linear 1.1s infinite;
+}
+.ib-splash-word { display: flex; font-size: clamp(72px, 14vw, 168px); line-height: 0.9; color: var(--color-laguna); letter-spacing: 0.02em; }
+.ib-splash-word span { display: inline-block; animation: ib-splash-letter 0.9s var(--ease-ola) both; }
+.ib-splash-sub {
+  font-size: clamp(13px, 1.6vw, 18px); color: var(--color-laguna); text-transform: uppercase;
+  animation: ib-splash-track 1.1s var(--ease-ola) 0.65s both;
+}
+.ib-splash-sea { position: absolute; inset: 0; transform: translateY(100%); animation: ib-splash-rise 0.85s var(--ease-marea) 1.15s forwards; }
+.ib-splash-wave { position: absolute; top: -59px; left: 0; animation: ib-drift 2.4s linear infinite; }
+.ib-splash-body { position: absolute; inset: 0; background: var(--color-laguna-honda); }
+.ib-splash-body span {
+  position: absolute; bottom: 10%; border-radius: 999px; border: 1px solid rgb(250 249 243 / 0.55);
+  animation: ib-splash-bubble 1.2s ease-out both;
+}
+
+@keyframes ib-splash-letter { from { opacity: 0; transform: translateY(0.6em) rotate(6deg); } to { opacity: 1; transform: none; } }
+@keyframes ib-splash-track { from { opacity: 0; letter-spacing: 0.1em; } to { opacity: 1; letter-spacing: 0.9em; } }
+@keyframes ib-splash-rise { to { transform: translateY(0); } }
+@keyframes ib-splash-bubble { from { opacity: 0; transform: translateY(0) scale(0.6); } 30% { opacity: 1; } to { opacity: 0; transform: translateY(-45vh) scale(1); } }
+@keyframes ib-splash-out { to { transform: translateY(-100%); visibility: hidden; pointer-events: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ib-splash { display: none; }
+}
