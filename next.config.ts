@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: "12mb" }, // subida de fotos desde el admin
+    // Hostinger bloquea las conexiones TCP locales entre procesos que usa Turbopack
+    // para correr los loaders de CSS (Tailwind). Con hilos no hace falta red.
+    turbopackPluginRuntimeStrategy: "workerThreads",
   },
   turbopack: {
     rules: {
