@@ -11,6 +11,9 @@ import {
   text,
   varchar,
 } from "drizzle-orm/mysql-core";
+import { ORDER_STATUSES, PRODUCT_KINDS, PRODUCT_STATUSES, SET_MODES, SHIPPING_METHODS } from "./enums";
+
+export * from "./enums";
 
 /** Montos: enteros en pesos (ARS), sin decimales. */
 
@@ -48,10 +51,6 @@ export const collections = mysqlTable("collections", {
   ...timestamps,
 });
 
-export const PRODUCT_KINDS = ["TOP", "BOTTOM", "ONE_PIECE", "SET", "OTHER"] as const;
-export const PRODUCT_STATUSES = ["DRAFT", "ACTIVE", "ARCHIVED"] as const;
-/** OWN_STOCK: el conjunto tiene variantes y stock propios. COMPOSED: se arma con partes. */
-export const SET_MODES = ["OWN_STOCK", "COMPOSED"] as const;
 
 export const products = mysqlTable(
   "products",
@@ -180,17 +179,6 @@ export const setComponents = mysqlTable(
 
 /* ───────────── Pedidos ───────────── */
 
-export const ORDER_STATUSES = [
-  "PENDING_PAYMENT",
-  "PAID",
-  "SHIPPED",
-  "DELIVERED",
-  "CANCELLED",
-  "EXPIRED",
-] as const;
-export type OrderStatus = (typeof ORDER_STATUSES)[number];
-
-export const SHIPPING_METHODS = ["DELIVERY", "PICKUP"] as const;
 
 export const orders = mysqlTable(
   "orders",
