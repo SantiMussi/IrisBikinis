@@ -15,8 +15,8 @@
   --color-linea: #dce6e4;
   --color-alerta: #9a4e33;
 
-  --font-display: var(--font-marcellus), Georgia, serif;
-  --font-accent: var(--font-cormorant), Georgia, serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-accent: var(--font-caveat), "Comic Sans MS", cursive;
   --font-sans: var(--font-jost), "Helvetica Neue", Arial, sans-serif;
 
   --ease-ola: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -165,3 +165,7 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Fuentes playeras: Fraunces bien redondeada y con onda; Caveat sin itálica falsa. */
+.font-display { font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 420; }
+.font-accent { font-style: normal !important; font-weight: 600; letter-spacing: 0; }

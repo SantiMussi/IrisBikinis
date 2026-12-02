@@ -1,11 +1,12 @@
-import { Cormorant_Garamond, Jost, Marcellus } from "next/font/google";
+import { Caveat, Fraunces, Jost } from "next/font/google";
 
-export const marcellus = Marcellus({ subsets: ["latin"], weight: "400", variable: "--font-marcellus", display: "swap" });
-export const cormorant = Cormorant_Garamond({
+/** Títulos: Fraunces "soft" (puntas redondeadas, aire retro de surf). */
+export const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  style: "italic",
-  variable: "--font-cormorant",
+  axes: ["SOFT", "WONK", "opsz"],
+  variable: "--font-fraunces",
   display: "swap",
 });
+/** Palabras destacadas: letra manuscrita, como un cartel de parador. */
+export const caveat = Caveat({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-caveat", display: "swap" });
 export const jost = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-jost", display: "swap" });

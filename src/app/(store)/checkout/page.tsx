@@ -1,32 +1,27 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { StarfishArt } from "@/components/store/art";
+import { CheckoutForm } from "@/components/store/checkout/checkout-form";
 import { storeSettings } from "@/server/store-settings";
+import { placeOrderAction } from "./actions";
 
 export const metadata: Metadata = { title: "Finalizar compra", robots: { index: false } };
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
-/** Provisorio hasta la Fase 4 (checkout con transferencia). */
 export default async function CheckoutPage() {
-  const contact = await storeSettings("contact");
+  const shipping = await storeSettings("shipping");
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-6 px-4 py-24 text-center">
-      <StarfishArt className="ib-star size-20 text-laguna" />
-      <h1 className="font-display text-4xl">Estamos terminando el checkout</h1>
-      <p className="font-light text-marea-suave">
-        Muy pronto vas a poder comprar desde acá. Mientras tanto, escribinos por Instagram y te ayudamos con tu pedido.
-      </p>
-      <a
-        href={`https://www.instagram.com/${contact.instagram}/`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="ib-btn label rounded-full bg-laguna-honda px-7 py-4 text-espuma hover:bg-marea"
-      >
-        @{contact.instagram}
-      </a>
-      <Link href="/productos" className="ib-underline text-sm">
-        Seguir mirando
-      </Link>
+    <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 pt-10 pb-24 sm:px-[clamp(16px,4vw,48px)]">
+      <h1 className="ib-rise font-display text-[clamp(36px,5vw,60px)] leading-none">Finalizar compra</h1>
+      <CheckoutForm
+        action={placeOrderAction}
+        shipping={{
+          pickupEnabled: shipping.pickupEnabled,
+          deliveryEnabled: shipping.deliveryEnabled,
+          zones: shipping.zones,
+          freeShippingFrom: shipping.freeShippingFrom,
+          pickupAddress: shipping.pickupAddress,
+          pickupInstructions: shipping.pickupInstructions,
+        }}
+      />
     </div>
   );
 }

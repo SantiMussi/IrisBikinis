@@ -6,11 +6,11 @@ export const dynamic = "force-dynamic";
 
 const NAV: NavItem[] = [
   { href: "/admin", label: "Inicio", ready: true },
-  { href: "/admin/pedidos", label: "Pedidos", ready: false },
+  { href: "/admin/pedidos", label: "Pedidos", ready: true },
   { href: "/admin/productos", label: "Productos", ready: true },
   { href: "/admin/categorias", label: "Categorías", ready: true },
   { href: "/admin/colecciones", label: "Colecciones", ready: true },
-  { href: "/admin/configuracion", label: "Configuración", ready: false },
+  { href: "/admin/configuracion", label: "Configuración", ready: true },
 ];
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {

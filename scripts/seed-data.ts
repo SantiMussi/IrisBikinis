@@ -1,6 +1,6 @@
 /** Datos iniciales compartidos por el seed y el SQL para phpMyAdmin. */
 export const DEFAULT_SETTINGS: Record<string, unknown> = {
-  bank: { holder: "", bank: "", cbu: "", alias: "", cuit: "", extraInstructions: "" },
+  bank: { holder: "", bank: "", cbu: "", alias: "", cuit: "", extraInstructions: "", proofWhatsapp: "" },
   shipping: {
     pickupEnabled: true,
     pickupAddress: "Castelar, Buenos Aires",

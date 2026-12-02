@@ -12,6 +12,8 @@ export const settingsSchemas = {
     alias: z.string().max(60).default(""),
     cuit: z.string().max(20).default(""),
     extraInstructions: z.string().max(600).default(""),
+    /** WhatsApp al que la clienta manda el comprobante (si está vacío, se usa el de contacto). */
+    proofWhatsapp: z.string().max(30).default(""),
   }),
   shipping: z.object({
     pickupEnabled: z.boolean().default(true),

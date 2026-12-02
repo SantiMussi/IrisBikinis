@@ -21,3 +21,12 @@ export const STATUS_LABELS: Record<ProductStatus, string> = {
   ACTIVE: "Publicado",
   ARCHIVED: "Archivado",
 };
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDING_PAYMENT: "Pendiente de pago",
+  PAID: "Pagado",
+  SHIPPED: "Enviado",
+  DELIVERED: "Entregado",
+  CANCELLED: "Cancelado",
+  EXPIRED: "Vencido",
+};

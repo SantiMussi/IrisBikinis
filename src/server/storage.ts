@@ -106,3 +106,29 @@ export async function readStored(relative: string) {
 export function mediaUrl(relative: string) {
   return `/media/${relative}`;
 }
+
+const PROOF_TYPES = { jpeg: ["jpg", "image/jpeg"], png: ["png", "image/png"], webp: ["webp", "image/webp"], avif: ["avif", "image/avif"], pdf: ["pdf", "application/pdf"] } as const;
+
+/**
+ * Guarda un comprobante de pago tal cual (es un documento: no se re-codifica), en la
+ * carpeta privada "proofs". Solo imágenes o PDF, detectados por sus bytes.
+ */
+export async function storeProof(file: File, orderId: number) {
+  if (file.size === 0) throw new UploadError("El archivo está vacío.");
+  if (file.size > MAX_IMAGE_BYTES) throw new UploadError("El archivo supera los 10 MB.");
+  const buf = Buffer.from(await file.arrayBuffer());
+  const type = sniffFileType(buf);
+  if (!type) throw new UploadError("Subí una foto (JPG, PNG, WebP) o un PDF.");
+  const [ext, mime] = PROOF_TYPES[type];
+  const rel = path.posix.join("proofs", String(orderId), `${randomBytes(10).toString("hex")}.${ext}`);
+  const full = resolveStoragePath(rel);
+  if (!full) throw new UploadError("Ruta inválida.");
+  try {
+    await mkdir(/*turbopackIgnore: true*/ path.dirname(full), { recursive: true });
+    await writeFile(/*turbopackIgnore: true*/ full, buf);
+  } catch (err) {
+    console.error("[storage] proof", err);
+    throw new UploadError("No pudimos guardar el archivo. Probá de nuevo o mandalo por WhatsApp.");
+  }
+  return { path: rel, mime, size: file.size };
+}

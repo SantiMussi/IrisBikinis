@@ -13,8 +13,8 @@ Diseño aprobado en el canvas: <https://claude.ai/artifact/Jwdj7DdoSGsrsPtzbqYm5
 | concha | `#E8B9A0` | acento cálido |
 
 ## Tipografía
-- **Marcellus**: títulos
-- **Cormorant Garamond itálica**: una palabra de acento
+- **Fraunces "soft"** (SOFT 100, WONK 1): títulos, redondeada y con aire retro de surf
+- **Caveat**: una palabra de acento, manuscrita como cartel de parador
 - **Jost**: texto y etiquetas en mayúsculas espaciadas
 
 ## Fotografía
