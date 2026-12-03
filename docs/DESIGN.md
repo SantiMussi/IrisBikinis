@@ -25,7 +25,7 @@ Mientras no haya fotos se usan placeholders con ilustración de línea.
 | Momento | Efecto |
 |---|---|
 | Entrada | Cada vez que se entra a la tienda: la página arranca bajo el agua con "Iris" ondulado y el agua baja hasta la línea de flotación del hero, donde coincide con el hero y desaparece sin corte (unos 2 s; tocar la saltea). En otras páginas el agua baja hasta irse |
-| Hero | El nombre, "Iris", enorme y con la mitad de abajo bajo el agua: arriba se lee en marea, abajo se ve claro y ondulado como a través del mar. Ese mar es el turquesa de "Colecciones" (bajar es meterse al agua). El titular, el subtítulo y "Ver colección" van al costado (arriba en celular) |
+| Hero | El nombre, "Iris", enorme y con la mitad de abajo bajo el agua: arriba se lee en marea, abajo se ve claro y ondulado como a través del mar. Ese mar es el turquesa de "Colecciones" (bajar es meterse al agua). Cuando termina la entrada, una pelota de playa llega flotando desde la derecha y choca suave contra la "s". Reflejos que titilan en el agua y textura de papel impreso. El titular, el subtítulo y "Ver colección" van al costado (arriba en celular) |
 | Scroll | Las secciones y las tarjetas aparecen al entrar en pantalla (CSS `animation-timeline: view()`) y el hero tiene parallax suave |
 | Ambiente | Olas que derivan, burbujas en la banda turquesa, top y bombacha flotando, marquesina (se pausa con hover) |
 | Hover | Zoom del 4% y "segunda foto" en las tarjetas, botón "Elegir talle" que sube, flecha que avanza, nombre de la colección que se abre |

@@ -215,7 +215,7 @@ html.ib-vt [data-vt-target]:not([data-vt-old]) { view-transition-name: ib-photo;
 /* ───────────── Hero: "Iris" gigante con la mitad bajo el agua; el mar sigue en "Colecciones" ───────────── */
 .ib-hero-fx {
   /* Todo se mide con el tamaño de la palabra: el agua tapa la parte de abajo de las letras. */
-  --w: min(72vw, 46svh);
+  --w: min(64vw, 46svh);
   --water: calc(var(--w) * 0.26);
 }
 @media (min-width: 1024px) { .ib-hero-fx { --w: min(44vw, 62svh); --water: calc(var(--w) * 0.24); } }
@@ -232,3 +232,52 @@ html.ib-vt [data-vt-target]:not([data-vt-old]) { view-transition-name: ib-photo;
 .ib-water { position: absolute; inset-inline: 0; bottom: 0; height: var(--water); background: linear-gradient(#3f94a6, #2b6f7e); }
 /* La superficie: una línea de espuma */
 .ib-water::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: #f4faf9; }
+
+/* Reflejos: rayitas de luz que titilan en el agua */
+.ib-glint { position: absolute; height: 2px; border-radius: 2px; background: #f4faf9; opacity: 0; animation: ib-glint 3.4s ease-in-out infinite; }
+@keyframes ib-glint { 0%, 100% { opacity: 0; scale: 0.4 1; } 50% { opacity: 0.75; scale: 1 1; } }
+
+/* Textura de papel impreso sobre todo el hero */
+.ib-grain {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.45;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .33 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Pelota de playa: todo en em de la palabra. Llega cuando termina la splash (~2,2 s), choca
+   suave contra la "s" y se queda flotando; cada tanto la vuelve a tocar apenitas. */
+.ib-ball-path {
+  position: absolute; left: 100%; width: 0.15em;
+  /* La caja de la palabra arranca 0.18em debajo del hero; la pelota va hundida un 45% */
+  bottom: calc(0.18em + var(--water) - 0.075em);
+  translate: 100vw 0;
+  animation: ib-ball-arrive 6.5s cubic-bezier(0.22, 0.6, 0.3, 1) 2.2s both, ib-ball-idle 8s ease-in-out 8.7s infinite;
+}
+.ib-ball-bob { display: block; animation: ib-ball-bob 2.8s ease-in-out infinite; transform-origin: 50% 70%; }
+.ib-ball {
+  display: block; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.55), transparent 38%),
+    radial-gradient(circle at 50% 50%, #f4faf9 0 9%, transparent 10%),
+    conic-gradient(#e8b9a0 0 60deg, #f4faf9 0 120deg, #3f94a6 0 180deg, #f4faf9 0 240deg, #1c3d63 0 300deg, #f4faf9 0);
+  box-shadow: inset -0.012em -0.012em 0.025em rgb(28 61 99 / 0.25);
+  animation: ib-ball-roll 6.5s cubic-bezier(0.22, 0.6, 0.3, 1) 2.2s both;
+}
+.ib-below .ib-ball { opacity: 0.6; filter: saturate(0.6) brightness(1.15); }
+.ib-word { animation: ib-word-nudge 6.5s ease-out 2.2s both; }
+
+@keyframes ib-ball-arrive {
+  0% { translate: 100vw 0; }
+  88% { translate: 0 0; }
+  95% { translate: 0.012em 0; }
+  100% { translate: 0.008em 0; }
+}
+@keyframes ib-ball-idle {
+  0%, 100% { translate: 0.008em 0; }
+  50% { translate: 0 0; }
+  62% { translate: 0.01em 0; }
+}
+@keyframes ib-ball-bob { 0%, 100% { translate: 0 0; rotate: -3deg; } 50% { translate: 0 -0.008em; rotate: 3deg; } }
+@keyframes ib-ball-roll { from { rotate: 0deg; } to { rotate: -720deg; } }
+/* La palabra acusa el golpe, apenas */
+@keyframes ib-word-nudge { 0%, 87% { translate: 0 0; } 90% { translate: -0.004em 0; } 97%, 100% { translate: 0 0; } }
+@media (min-width: 1024px) { .ib-ball-path { width: 0.17em; } }
