@@ -176,19 +176,23 @@
 /* ───────────── Splash de entrada: la marea baja (ver splash.tsx) ───────────── */
 .ib-splash { position: fixed; inset: 0; z-index: 100; cursor: pointer; animation: ib-splash-failsafe 0s linear 5s forwards; }
 .ib-splash[data-done] { display: none; }
-/* El agua: el script la baja recortándola desde arriba; el degradé acompaña a la parte visible
-   para terminar igual que el agua del hero. */
+/* El agua baja como un bloque (transform) dentro de una caja fija que llega hasta el final del
+   hero; el degradé mide lo mismo que el agua del hero para terminar igual. */
+.ib-splash-clip { position: absolute; inset: 0 0 auto 0; height: 100%; overflow: hidden; }
 .ib-splash-sea {
-  position: absolute; inset: 0;
-  background: var(--color-laguna-honda) linear-gradient(#3f94a6, #2b6f7e) no-repeat 0 0 / 100% 100vh;
+  position: absolute; inset: 0; overflow: hidden; will-change: transform;
+  background: var(--color-laguna-honda) linear-gradient(#3f94a6, #2b6f7e) no-repeat 0 0 / 100% 100%;
 }
-.ib-splash-layer { position: absolute; inset: 0; filter: url(#ib-splash-wobble); }
+/* La línea de espuma va pegada al agua */
+.ib-splash-sea::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: #f4faf9; z-index: 1; }
+.ib-splash-layer { position: absolute; inset: 0; will-change: transform; filter: url(#ib-splash-wobble); }
 .ib-splash-word {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -55%);
   font-size: min(40vw, 46vh); line-height: 1; font-weight: 600; letter-spacing: -0.04em; white-space: nowrap;
   font-variation-settings: "SOFT" 100, "WONK" 1; color: #9dc3cb; opacity: 0;
 }
-.ib-splash-surface { position: absolute; inset-inline: 0; top: 0; height: 3px; background: #f4faf9; opacity: 0; }
+/* Debajo del hero (en el celular asoma Colecciones): mismo color, se va al final */
+.ib-splash-rest { position: absolute; inset: auto 0 0 0; height: 0; background: var(--color-laguna-honda); }
 @keyframes ib-splash-failsafe { to { visibility: hidden; pointer-events: none; } }
 
 /* Diálogo de confirmación del panel */
