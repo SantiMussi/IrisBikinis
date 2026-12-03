@@ -224,45 +224,23 @@ html.ib-vt [data-vt-target]:not([data-vt-old]) { view-transition-name: ib-photo;
 ::view-transition-new(root) { animation: 0.35s 0.1s ease both ib-fade; }
 @keyframes ib-vt-out { to { opacity: 0; } }
 
-/* ───────────── Hero: atardecer de afiche, el mar sigue en "Colecciones" ───────────── */
+/* ───────────── Hero: "Iris" gigante con la mitad bajo el agua; el mar sigue en "Colecciones" ───────────── */
 .ib-hero-fx {
-  --sea-h: 170px;
-  --sun: clamp(170px, 44vw, 230px);
-  --sun-x: -6%;
+  /* Todo se mide con el tamaño de la palabra: el agua tapa la parte de abajo de las letras. */
+  --w: min(72vw, 46svh);
+  --water: calc(var(--w) * 0.26);
 }
-@media (min-width: 768px) {
-  .ib-hero-fx { --sea-h: clamp(220px, 30vh, 300px); --sun: clamp(260px, 30vw, 440px); --sun-x: clamp(24px, 9vw, 170px); }
-}
-.ib-hero-pad { padding-bottom: calc(var(--sea-h) + var(--sun) * 0.62); }
-@media (min-width: 1024px) { .ib-hero-pad { padding-bottom: calc(var(--sea-h) + 64px); } }
+@media (min-width: 1024px) { .ib-hero-fx { --w: min(44vw, 62svh); --water: calc(var(--w) * 0.24); } }
+.ib-hero-pad { padding-bottom: calc(var(--w) * 0.86 + 12px); }
+@media (min-width: 1024px) { .ib-hero-pad { padding-bottom: 0; } }
 
-.ib-sky {
-  background: linear-gradient(180deg, #f4faf9 0%, #f4faf9 38%, #f6eee8 78%, #f3e2d6 100%);
+.ib-word {
+  position: absolute; left: clamp(8px, 2.2vw, 40px); bottom: calc(var(--w) * -0.18);
+  font-size: var(--w); line-height: 1; font-weight: 600; letter-spacing: -0.04em; white-space: nowrap;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
 }
-/* Grano de impresión sobre todo el afiche */
-.ib-grain {
-  opacity: 0.22; mix-blend-mode: multiply; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .35 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Columna del sol: el sol y su reflejo comparten el mismo eje */
-.ib-sun-col { position: absolute; top: 0; bottom: 0; right: var(--sun-x); width: var(--sun); }
-.ib-sun {
-  position: absolute; left: 0; width: 100%; aspect-ratio: 1; border-radius: 50%;
-  bottom: calc(var(--sea-h) - var(--sun) * 0.5);
-  /* Franjas de cartel de surf: se cortan cada vez más finas hacia el horizonte */
-  background: linear-gradient(180deg,
-    #e8b9a0 0 31%, transparent 31% 33.5%,
-    #e8b9a0 33.5% 39%, transparent 39% 41.5%,
-    #e8b9a0 41.5% 45%, transparent 45% 47.5%,
-    #e8b9a0 47.5% 100%);
-  animation: ib-sun-up 2.4s var(--ease-ola) 0.15s both;
-}
-.ib-sea { position: absolute; inset-inline: 0; bottom: 0; height: var(--sea-h); }
-.ib-sea > i { position: absolute; inset-inline: 0; bottom: 0; display: block; }
-/* Reflejo: rayitas color concha que titilan debajo del sol */
-.ib-glint { position: absolute; left: 50%; height: 3px; border-radius: 3px; background: #e8b9a0; translate: -50% 0; animation: ib-glint 3.6s ease-in-out infinite; }
-@media (min-width: 768px) { .ib-glint { height: 4px; } }
-
-@keyframes ib-sun-up { from { transform: translateY(38%); } to { transform: none; } }
-@keyframes ib-glint { 0%, 100% { opacity: 0.9; scale: 1 1; } 50% { opacity: 0.45; scale: 0.72 1; } }
+.ib-above { position: absolute; inset: 0; clip-path: inset(0 0 var(--water) 0); }
+.ib-below { position: absolute; inset: 0; clip-path: inset(calc(100% - var(--water)) 0 0 0); color: #9dc3cb; filter: url(#ib-wobble); }
+.ib-water { position: absolute; inset-inline: 0; bottom: 0; height: var(--water); background: linear-gradient(#3f94a6, #2b6f7e); }
+/* La superficie: una línea de espuma */
+.ib-water::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: #f4faf9; }

@@ -21,17 +21,6 @@ const COLLECTION_TONES = [
 ];
 
 
-/** La palabra final del titular va en itálica turquesa, como en el logo. */
-function accentLast(text: string) {
-  const i = text.trimEnd().lastIndexOf(" ");
-  if (i < 0) return text;
-  return (
-    <>
-      {text.slice(0, i)} <span className="font-accent text-laguna-honda italic">{text.slice(i + 1)}</span>
-    </>
-  );
-}
-
 export default async function HomePage() {
   const [texts, contact, novedades, featured, categories] = await Promise.all([
     storeSettings("texts"),
@@ -63,21 +52,16 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
-      {/* ── Hero: atardecer de afiche; el mar sigue en "Colecciones" ── */}
-      <section className="ib-hero-fx relative isolate flex min-h-[clamp(640px,calc(100svh-96px),920px)] overflow-hidden">
+      {/* ── Hero: "Iris" gigante con la mitad bajo el agua; el agua sigue en "Colecciones" ── */}
+      <section className="ib-hero-fx relative isolate flex lg:min-h-[clamp(620px,calc(100svh-96px),920px)] overflow-hidden">
         <HeroScene />
-        <div className={`${CONTAINER} ib-hero-pad flex w-full flex-col justify-center pt-[clamp(40px,8vh,100px)]`}>
-          <div className="flex max-w-[620px] flex-col gap-6">
-            <h1 className="ib-rise font-display text-[clamp(46px,6.6vw,96px)] leading-[0.98] tracking-[-0.015em] text-balance">{accentLast(texts.heroTitle)}</h1>
-            {texts.heroSubtitle && <p className="ib-in max-w-[420px] text-lg leading-relaxed font-light [animation-delay:.5s]">{texts.heroSubtitle}</p>}
-            <div className="ib-in mt-2 flex flex-wrap items-center gap-x-8 gap-y-4 [animation-delay:.65s]">
-              <Link href="/productos" className="ib-btn label flex items-center gap-3 rounded-full bg-marea px-7.5 py-4.5 text-espuma hover:bg-laguna-honda">
-                Ver colección <span className="ib-arrow">→</span>
-              </Link>
-              <Link href="/productos?tipo=SET" className="ib-underline label">
-                Armá tu conjunto
-              </Link>
-            </div>
+        <div className={`${CONTAINER} ib-hero-pad flex w-full flex-col pt-10 lg:items-end lg:pt-[clamp(32px,7vh,96px)]`}>
+          <div className="flex max-w-[460px] flex-col gap-5 lg:w-[30%] lg:min-w-[340px]">
+            <h1 className="ib-rise font-display text-[clamp(34px,3.4vw,52px)] leading-[1.02] tracking-[-0.01em] text-balance">{texts.heroTitle}</h1>
+            {texts.heroSubtitle && <p className="ib-in text-lg leading-relaxed font-light [animation-delay:.5s]">{texts.heroSubtitle}</p>}
+            <Link href="/productos" className="ib-in ib-underline label mt-1 self-start [animation-delay:.65s]">
+              Ver colección <span className="ib-arrow">→</span>
+            </Link>
           </div>
         </div>
       </section>
