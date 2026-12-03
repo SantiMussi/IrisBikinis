@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { WaterLight } from "@/components/store/water-light";
 import Link from "next/link";
 import { BottomArt, Bubbles, KindArt, StarfishArt, TopArt, Wave } from "@/components/store/art";
 import { ProductGrid } from "@/components/store/product-card";
@@ -80,8 +79,7 @@ export default async function HomePage() {
         </div>
         <div className="ib-parallax relative flex min-w-0 flex-[1_1_420px] justify-center">
           <div className="ib-arch relative flex aspect-[4/5] w-[min(100%,520px)] items-center justify-center overflow-hidden rounded-[999px_999px_2px_2px] bg-[radial-gradient(circle_at_50%_35%,#FBF7EE_0%,#EEE5D4_62%,#E3D6BE_100%)]">
-            <WaterLight tone="light" />
-            <TopArt draw className="ib-float relative w-[62%] text-laguna" strokeWidth={1.1} />
+            <TopArt draw className="ib-float w-[62%] text-laguna" strokeWidth={1.1} />
           </div>
           <StarfishArt className="ib-star absolute -top-2 left-[4%] size-16 text-marea sm:size-22" />
         </div>

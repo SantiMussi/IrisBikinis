@@ -159,10 +159,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  /* El splash y los reflejos de agua se ven igual: son suaves y la dueña los quiere siempre. */
-  *:not(.ib-splash, .ib-splash *, .ib-water *),
-  *:not(.ib-splash, .ib-splash *, .ib-water *)::before,
-  *:not(.ib-splash, .ib-splash *, .ib-water *)::after {
+  /* El splash se ve igual: es corto y la dueña lo quiere siempre. */
+  *:not(.ib-splash, .ib-splash *),
+  *:not(.ib-splash, .ib-splash *)::before,
+  *:not(.ib-splash, .ib-splash *)::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
@@ -214,17 +214,6 @@
   .ib-dialog[open] .ib-dialog-icon { animation: ib-pop 0.4s 0.08s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 }
 @keyframes ib-dialog-in { from { opacity: 0; transform: translateY(16px) scale(0.95); } to { opacity: 1; transform: none; } }
-
-/* ───────────── Reflejos de agua ───────────── */
-.ib-water { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.ib-water-layer { position: absolute; inset: -50%; will-change: transform; }
-.ib-water-layer svg { display: block; width: 100%; height: 100%; }
-.ib-water-light .ib-water-a { opacity: 0.4; }
-.ib-water-light .ib-water-b { opacity: 0.2; }
-.ib-water-a { animation: ib-water-a 18s ease-in-out infinite alternate; }
-.ib-water-b { animation: ib-water-b 24s ease-in-out infinite alternate; }
-@keyframes ib-water-a { to { transform: translate(8%, 5%) rotate(4deg) scale(1.05); } }
-@keyframes ib-water-b { to { transform: translate(-7%, 6%) rotate(-5deg) scale(1.08); } }
 
 /* ───────────── Foto del catálogo → ficha (View Transitions) ───────────── */
 html.ib-vt [data-vt-target]:not([data-vt-old]) { view-transition-name: ib-photo; }
