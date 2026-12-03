@@ -24,7 +24,7 @@ Mientras no haya fotos se usan placeholders con ilustración de línea.
 ## Movimiento
 | Momento | Efecto |
 |---|---|
-| Carga del hero | El arco de la foto se revela desde abajo, el título sube con máscara, la bikini se dibuja trazo a trazo y la estrella entra girando |
+| Hero | Playa vista desde arriba, plana y gráfica: arena con puntitos, sombrilla que gira despacio sobre una toalla con una bikini, estrella, caracol, cangrejito que cruza y gaviotas. La orilla va y viene y el agua se pone honda en bandas hasta el turquesa de "Categorías" (bajar es meterse al mar). Tocar deja pisadas en la arena y ondas en el agua; con el mouse hay profundidad. El título sube con máscara y la palabra final se escribe sola |
 | Scroll | Las secciones y las tarjetas aparecen al entrar en pantalla (CSS `animation-timeline: view()`) y el hero tiene parallax suave |
 | Ambiente | Olas que derivan, burbujas en la banda turquesa, top y bombacha flotando, marquesina (se pausa con hover) |
 | Hover | Zoom del 4% y "segunda foto" en las tarjetas, botón "Elegir talle" que sube, flecha que avanza, nombre de la colección que se abre |
