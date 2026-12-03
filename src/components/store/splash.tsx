@@ -1,57 +1,61 @@
 /**
- * Pantalla de entrada: estrella que entra girando, IRIS letra por letra, una ola que
- * sube y se lleva todo. Solo CSS (no frena la hidratación) y una vez por sesión:
- * el script corre antes del primer pintado y la marca para saltear si ya se vio.
- * Para verlo de nuevo: agregar ?splash=1 a la dirección.
+ * Pantalla de entrada, cada vez que se entra a la tienda: "la marea baja". La página arranca
+ * bajo el agua, con "Iris" ondulado y clarito, y el agua baja hasta la línea de flotación del
+ * hero. La splash es solo el agua: lo que queda arriba es la página de verdad, así que cuando
+ * el agua llega a su lugar coincide con la del hero y se saca sin que se note el corte.
+ * En otras páginas (o si el hero no está a la vista) el agua baja hasta irse.
+ * Solo CSS y un script chico que corre antes del primer pintado; tocar la saltea.
  */
-const SKIP_SCRIPT = `try{var s=document.getElementById("ib-splash");var f=/[?&]splash=1/.test(location.search);if(!f&&sessionStorage.getItem("ib-splash")){s.setAttribute("data-skip","")}else{sessionStorage.setItem("ib-splash","1");document.documentElement.style.overflow="hidden";setTimeout(function(){document.documentElement.style.overflow=""},2600)}s.addEventListener("click",function(){s.setAttribute("data-skip","");document.documentElement.style.overflow=""})}catch(e){}`;
-
-function wavePath(height: number) {
-  const mid = height / 2;
-  let d = `M0 ${height} L0 ${mid}`;
-  for (let x = 0; x < 2880; x += 240) d += ` Q${x + 60} 0 ${x + 120} ${mid} T${x + 240} ${mid}`;
-  return `${d} L2880 ${height} Z`;
+const SCRIPT = `(function(){try{
+var s=document.getElementById("ib-splash");if(!s)return;
+var sea=s.querySelector(".ib-splash-sea"),surf=s.querySelector(".ib-splash-surface"),layer=s.querySelector(".ib-splash-layer"),word=s.querySelector(".ib-splash-word");
+var html=document.documentElement,anims=[],done=false;
+html.style.overflow="hidden";
+function end(){if(done)return;done=true;s.setAttribute("data-done","");html.style.overflow=""}
+s.addEventListener("click",function(){if(anims.length){anims.forEach(function(a){a.finish()})}else{end()}});
+function start(){
+  var vh=innerHeight,top=vh,waterH=vh,bot=0;
+  var hw=document.querySelector("#ib-hero .ib-below .ib-word"),water=document.querySelector("#ib-hero .ib-water");
+  if(hw&&water){
+    var wr=water.getBoundingClientRect();
+    if(wr.top>0&&wr.top<vh){
+      top=wr.top;waterH=wr.height;bot=Math.max(0,vh-wr.bottom);
+      var sec=document.getElementById("ib-hero").getBoundingClientRect(),r=hw.getBoundingClientRect(),cs=getComputedStyle(hw);
+      layer.style.cssText="left:"+sec.left+"px;top:"+sec.top+"px;width:"+sec.width+"px;height:"+sec.height+"px";
+      word.style.cssText="left:"+(r.left-sec.left)+"px;top:"+(r.top-sec.top)+"px;font-size:"+cs.fontSize+";transform:none";
+    }
+  }
+  word.style.opacity="1";
+  var o={duration:1600,delay:600,easing:"cubic-bezier(.55,0,.25,1)",fill:"forwards"};
+  anims=[
+    sea.animate([{clipPath:"inset(0px 0 0 0)",backgroundPosition:"0 0px",backgroundSize:"100% "+vh+"px"},{clipPath:"inset("+top+"px 0 "+bot+"px 0)",backgroundPosition:"0 "+top+"px",backgroundSize:"100% "+waterH+"px"}],o),
+    surf.animate([{transform:"translateY(0px)",opacity:0},{opacity:1,offset:.08},{transform:"translateY("+top+"px)",opacity:1}],o)
+  ];
+  anims[0].onfinish=end;
 }
-
-const BUBBLES = [
-  { left: "12%", size: 14, delay: 1.25 },
-  { left: "27%", size: 8, delay: 1.45 },
-  { left: "44%", size: 18, delay: 1.3 },
-  { left: "61%", size: 10, delay: 1.55 },
-  { left: "76%", size: 16, delay: 1.35 },
-  { left: "89%", size: 7, delay: 1.5 },
-];
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",start)}else{start()}
+}catch(e){var x=document.getElementById("ib-splash");if(x)x.setAttribute("data-done","");document.documentElement.style.overflow=""}})()`;
 
 export function Splash() {
   return (
     <>
       <div id="ib-splash" className="ib-splash" aria-hidden="true" suppressHydrationWarning>
-        <div className="ib-splash-mark">
-          <svg className="ib-splash-star" viewBox="0 0 100 100" fill="none" stroke="#1C3D63" strokeWidth="2" strokeLinejoin="round">
-            <path d="M50 6 C54 30 58 36 94 38 C66 52 64 58 76 92 C56 70 46 70 24 92 C34 60 32 52 6 38 C40 36 46 30 50 6 Z" />
-            <circle cx="50" cy="48" r="1.6" fill="#1C3D63" />
-          </svg>
-          <span className="ib-splash-word font-display">
-            {"IRIS".split("").map((l, i) => (
-              <span key={i} style={{ animationDelay: `${0.25 + i * 0.09}s` }}>
-                {l}
-              </span>
-            ))}
-          </span>
-          <span className="ib-splash-sub">BIKINIS</span>
-        </div>
+        <svg width="0" height="0" className="absolute">
+          <filter id="ib-splash-wobble" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.01 0.07" numOctaves="2" seed="4">
+              <animate attributeName="baseFrequency" dur="9s" values="0.01 0.07;0.014 0.09;0.01 0.07" repeatCount="indefinite" />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" scale="12" />
+          </filter>
+        </svg>
         <div className="ib-splash-sea">
-          <svg className="ib-splash-wave" width="2880" height="60" viewBox="0 0 2880 60" preserveAspectRatio="none">
-            <path d={wavePath(60)} fill="#2B6F7E" />
-          </svg>
-          <div className="ib-splash-body">
-            {BUBBLES.map((b) => (
-              <span key={b.left} style={{ left: b.left, width: b.size, height: b.size, animationDelay: `${b.delay}s` }} />
-            ))}
+          <div className="ib-splash-layer">
+            <span className="ib-splash-word font-display">Iris</span>
           </div>
         </div>
+        <div className="ib-splash-surface" />
       </div>
-      <script dangerouslySetInnerHTML={{ __html: SKIP_SCRIPT }} />
+      <script dangerouslySetInnerHTML={{ __html: SCRIPT }} />
     </>
   );
 }

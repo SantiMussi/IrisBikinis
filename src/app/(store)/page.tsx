@@ -53,7 +53,7 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
       {/* ── Hero: "Iris" gigante con la mitad bajo el agua; el agua sigue en "Colecciones" ── */}
-      <section className="ib-hero-fx relative isolate flex lg:min-h-[clamp(620px,calc(100svh-96px),920px)] overflow-hidden">
+      <section id="ib-hero" className="ib-hero-fx relative isolate flex lg:min-h-[clamp(620px,calc(100svh-96px),920px)] overflow-hidden">
         <HeroScene />
         <div className={`${CONTAINER} ib-hero-pad flex w-full flex-col pt-10 lg:items-end lg:pt-[clamp(32px,7vh,96px)]`}>
           <div className="flex max-w-[460px] flex-col gap-5 lg:w-[30%] lg:min-w-[340px]">
