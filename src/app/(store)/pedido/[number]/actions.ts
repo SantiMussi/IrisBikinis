@@ -37,5 +37,5 @@ export async function uploadProofAction(number: string, token: string, _prev: Ac
     if (updated) await notifyOwner(updated, "comprobante");
   });
   revalidatePath(`/pedido/${number}`);
-  return { ok: true, message: "¡Recibimos tu comprobante! Te avisamos por mail cuando confirmemos el pago." };
+  return { ok: true, message: "¡Recibimos tu comprobante!" };
 }

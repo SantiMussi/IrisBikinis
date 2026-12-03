@@ -120,7 +120,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
               <h2 className="mt-2 font-display text-2xl">2 · Mandanos el comprobante</h2>
               {proofs.length > 0 && (
                 <p className="rounded-2xl bg-laguna-clara/60 px-4 py-3 text-sm">
-                  Recibimos {proofs.length === 1 ? "tu comprobante" : `${proofs.length} comprobantes`}. Lo revisamos y te confirmamos por mail.
+                  Recibimos {proofs.length === 1 ? "tu comprobante" : `${proofs.length} comprobantes`}. {proofs.length === 1 ? "Lo" : "Los"} estamos revisando.
                 </p>
               )}
               <ProofUpload action={uploadProofAction.bind(null, order.number, sp.t ?? "")} />
