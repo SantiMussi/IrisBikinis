@@ -220,7 +220,7 @@ const IG_TILES: { bg: string; ink: string; kind: ProductKind | null }[] = [
   { bg: "#E9DFCF", ink: "#2B6F7E", kind: "TOP" },
   { bg: "#CFE4E6", ink: "#1C3D63", kind: null },
   { bg: "#F6EEE8", ink: "#B07A5E", kind: "BOTTOM" },
-  { bg: "#8EC0C8", ink: "#FAF9F3", kind: "ONE_PIECE" },
+  { bg: "#8EC0C8", ink: "#F4FAF9", kind: "ONE_PIECE" },
   { bg: "#EFE7D8", ink: "#3F94A6", kind: "TOP" },
   { bg: "#1C3D63", ink: "#9DC3CB", kind: null },
 ];

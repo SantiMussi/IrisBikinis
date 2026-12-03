@@ -2,7 +2,7 @@
 
 /* Tokens de marca: ver docs/DESIGN.md */
 @theme {
-  --color-espuma: #faf9f3;
+  --color-espuma: #f4faf9;
   --color-arena: #f1ece0;
   --color-arena-oscura: #e3d6be;
   --color-laguna: #3f94a6;
@@ -107,7 +107,7 @@
   .ib-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   .ib-bubbles span {
     position: absolute; bottom: -40px; border-radius: 999px;
-    border: 1px solid rgb(250 249 243 / 0.4); animation: ib-bubble 16s linear infinite;
+    border: 1px solid rgb(244 250 249 / 0.4); animation: ib-bubble 16s linear infinite;
   }
 
   /* Tarjeta de producto */
@@ -127,7 +127,7 @@
   .ib-btn:active { transform: scale(0.98); }
   .ib-shine:not(:disabled)::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(110deg, transparent 35%, rgb(250 249 243 / 0.28) 50%, transparent 65%);
+    background: linear-gradient(110deg, transparent 35%, rgb(244 250 249 / 0.28) 50%, transparent 65%);
     transform: translateX(-100%); animation: ib-shine 3.4s ease-in-out 1s infinite;
   }
 
@@ -196,7 +196,7 @@
 .ib-splash-wave { position: absolute; top: -59px; left: 0; animation: ib-drift 2.4s linear infinite; }
 .ib-splash-body { position: absolute; inset: 0; background: var(--color-laguna-honda); }
 .ib-splash-body span {
-  position: absolute; bottom: 10%; border-radius: 999px; border: 1px solid rgb(250 249 243 / 0.55);
+  position: absolute; bottom: 10%; border-radius: 999px; border: 1px solid rgb(244 250 249 / 0.55);
   animation: ib-splash-bubble 1.2s ease-out both;
 }
 
@@ -230,17 +230,22 @@ html.ib-vt [data-vt-target]:not([data-vt-old]) { view-transition-name: ib-photo;
 .ib-hero-pad { padding-bottom: calc(var(--sea-h) + var(--sand-gap)); }
 .ib-beach { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
 .ib-sand {
+  /* Grano de arena irregular, manchones más oscuros y la arena húmeda hacia la orilla */
   background:
-    radial-gradient(circle, rgb(176 140 96 / 0.22) 1px, transparent 1.6px) 0 0 / 22px 22px,
-    radial-gradient(circle, rgb(176 140 96 / 0.16) 1px, transparent 1.6px) 11px 13px / 22px 22px,
-    linear-gradient(180deg, #faf9f3 0%, #f4ecdc 45%, #ecdfc6 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .48 0 0 0 0 .32 3.2 0 0 0 -1.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 38% 22% at 18% 40%, rgb(214 190 150 / 0.35), transparent 70%),
+    radial-gradient(ellipse 30% 18% at 74% 22%, rgb(214 190 150 / 0.28), transparent 70%),
+    radial-gradient(ellipse 45% 20% at 55% 78%, rgb(206 180 138 / 0.3), transparent 70%),
+    linear-gradient(180deg, #efe4cc 0%, #ecdfc3 60%, #e6d6b6 100%);
 }
+.ib-rough { filter: url(#ib-rough); }
+.ib-rough-sm { filter: url(#ib-rough-sm); }
 .ib-sea { height: var(--sea-h); }
 .ib-wet { background: linear-gradient(180deg, transparent, rgb(176 140 96 / 0.25)); animation: ib-wet 7s ease-in-out infinite; }
 .ib-swash { animation: ib-swash 7s ease-in-out infinite; }
 .ib-strip { animation: ib-strip 12s linear infinite; }
 .ib-dash {
-  position: absolute; height: 3px; border-radius: 3px; background: rgb(250 249 243 / 0.75);
+  position: absolute; height: 3px; border-radius: 3px; background: rgb(244 250 249 / 0.8);
   animation: ib-dash 4.5s ease-in-out infinite;
 }
 
@@ -260,7 +265,7 @@ html.ib-vt [data-vt-target]:not([data-vt-old]) { view-transition-name: ib-photo;
 .ib-fx { position: absolute; width: 0; height: 0; pointer-events: none; animation: ib-fx-life 2.4s linear forwards; }
 .ib-fx i { position: absolute; display: block; }
 .ib-fx-ripple i {
-  left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #faf9f3;
+  left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #f4faf9;
   animation: ib-ripple 1.8s var(--ease-ola) both;
 }
 .ib-fx-ripple i:nth-child(2) { animation-delay: 0.22s; }

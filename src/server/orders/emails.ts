@@ -21,7 +21,7 @@ export function waNumber(contactWa: string, proofWa: string) {
 }
 
 function layout(title: string, body: string) {
-  return `<!doctype html><html lang="es"><body style="margin:0;background:#FAF9F3;color:#1C3D63;font-family:Helvetica,Arial,sans-serif">
+  return `<!doctype html><html lang="es"><body style="margin:0;background:#F4FAF9;color:#1C3D63;font-family:Helvetica,Arial,sans-serif">
 <div style="max-width:560px;margin:0 auto;padding:32px 20px">
 <p style="font-family:Georgia,serif;font-size:28px;letter-spacing:.08em;color:#3F94A6;margin:0 0 24px">IRIS</p>
 <h1 style="font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0 0 16px">${esc(title)}</h1>
@@ -44,7 +44,7 @@ function itemsTable({ order, items }: OrderFull) {
 }
 
 function button(href: string, label: string) {
-  return `<p style="margin:28px 0"><a href="${esc(href)}" style="background:#2B6F7E;color:#FAF9F3;padding:14px 26px;border-radius:999px;text-decoration:none;font-size:14px;letter-spacing:.08em">${esc(label)}</a></p>`;
+  return `<p style="margin:28px 0"><a href="${esc(href)}" style="background:#2B6F7E;color:#F4FAF9;padding:14px 26px;border-radius:999px;text-decoration:none;font-size:14px;letter-spacing:.08em">${esc(label)}</a></p>`;
 }
 
 /** A la clienta: pedido recibido, con los datos para transferir. */

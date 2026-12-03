@@ -5,7 +5,7 @@ Diseño aprobado en el canvas: <https://claude.ai/artifact/Jwdj7DdoSGsrsPtzbqYm5
 ## Paleta (sale del logo)
 | Token | Hex | Uso |
 |---|---|---|
-| espuma | `#FAF9F3` | fondo |
+| espuma | `#F4FAF9` | fondo (blanco espuma, frío; no crema) |
 | arena | `#F1ECE0` | bloques y fotos |
 | laguna | `#3F94A6` | ilustraciones y títulos grandes |
 | laguna-honda | `#2B6F7E` | botones (AA) |
