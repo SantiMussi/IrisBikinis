@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { HeroPointer } from "@/components/store/hero-pointer";
+import { HeroScene, Scribble } from "@/components/store/hero-scene";
 import Link from "next/link";
 import { BottomArt, Bubbles, KindArt, StarfishArt, TopArt, Wave } from "@/components/store/art";
 import { ProductGrid } from "@/components/store/product-card";
@@ -21,12 +23,19 @@ const COLLECTION_TONES = [
 
 
 /** El último titular lleva la palabra final en itálica turquesa, como en el logo. */
+/** Cuánto se mueve una capa del hero con el mouse (px por mitad de pantalla). */
+const depth = (d: number) => ({ "--d": d }) as React.CSSProperties;
+
 function accentLast(text: string) {
   const i = text.trimEnd().lastIndexOf(" ");
   if (i < 0) return text;
   return (
     <>
-      {text.slice(0, i)} <span className="font-accent text-laguna italic">{text.slice(i + 1)}</span>
+      {text.slice(0, i)}{" "}
+      <span className="relative inline-block whitespace-nowrap">
+        <span className="ib-write font-accent text-laguna italic">{text.slice(i + 1)}</span>
+        <Scribble />
+      </span>
     </>
   );
 }
@@ -63,7 +72,8 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
       {/* ── Hero ── */}
-      <section className={`${CONTAINER} flex flex-wrap items-center gap-12 pt-8`}>
+      <section id="ib-hero" className={`${CONTAINER} ib-hero-fx flex flex-wrap items-center gap-12 pt-8`}>
+        <HeroPointer target="ib-hero" />
         <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-7">
           <span className="label ib-in text-laguna-honda [animation-delay:.1s]">Temporada {new Date().getFullYear()}</span>
           <h1 className="ib-rise font-display text-[clamp(48px,7vw,104px)] leading-[0.98] tracking-[-0.015em] text-balance">{accentLast(texts.heroTitle)}</h1>
@@ -78,10 +88,15 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="ib-parallax relative flex min-w-0 flex-[1_1_420px] justify-center">
-          <div className="ib-arch relative flex aspect-[4/5] w-[min(100%,520px)] items-center justify-center overflow-hidden rounded-[999px_999px_2px_2px] bg-[radial-gradient(circle_at_50%_35%,#FBF7EE_0%,#EEE5D4_62%,#E3D6BE_100%)]">
-            <TopArt draw className="ib-float w-[62%] text-laguna" strokeWidth={1.1} />
+          <div data-depth style={depth(-6)} className="ib-arch relative flex aspect-[4/5] w-[min(100%,520px)] items-center justify-center overflow-hidden rounded-[999px_999px_2px_2px] bg-[radial-gradient(circle_at_50%_35%,#FBF7EE_0%,#EEE5D4_62%,#E3D6BE_100%)]">
+            <HeroScene />
+            <div data-depth style={depth(14)} className="relative w-[62%]">
+              <TopArt draw className="ib-float w-full text-laguna" strokeWidth={1.1} />
+            </div>
           </div>
-          <StarfishArt className="ib-star absolute -top-2 left-[4%] size-16 text-marea sm:size-22" />
+          <div data-depth style={depth(22)} className="absolute -top-2 left-[4%]">
+            <StarfishArt className="ib-star size-16 text-marea sm:size-22" />
+          </div>
         </div>
       </section>
 
