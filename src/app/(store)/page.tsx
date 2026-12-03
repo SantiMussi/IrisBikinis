@@ -90,7 +90,6 @@ export default async function HomePage() {
       {/* ── Colecciones ── */}
       <Wave fill="#2B6F7E" className="mt-18" />
       <section className="relative overflow-hidden bg-laguna-honda text-espuma">
-        <WaterLight tone="deep" />
         <Bubbles />
         <div className={`${CONTAINER} relative flex flex-col gap-10 pt-18 pb-24`}>
           <div className="flex flex-wrap items-end justify-between gap-6">

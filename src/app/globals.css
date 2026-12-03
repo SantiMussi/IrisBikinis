@@ -221,9 +221,6 @@
 .ib-water-layer svg { display: block; width: 100%; height: 100%; }
 .ib-water-light .ib-water-a { opacity: 0.4; }
 .ib-water-light .ib-water-b { opacity: 0.2; }
-.ib-water-deep .ib-water-layer { mix-blend-mode: screen; }
-.ib-water-deep .ib-water-a { opacity: 0.22; }
-.ib-water-deep .ib-water-b { opacity: 0.14; }
 .ib-water-a { animation: ib-water-a 18s ease-in-out infinite alternate; }
 .ib-water-b { animation: ib-water-b 24s ease-in-out infinite alternate; }
 @keyframes ib-water-a { to { transform: translate(8%, 5%) rotate(4deg) scale(1.05); } }
