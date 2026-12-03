@@ -411,6 +411,30 @@ export async function listOrdersByEmail(email: string, limit = 10) {
     .limit(limit);
 }
 
+/**
+ * Borra un pedido del todo (para pedidos de prueba). Si estaba reservado libera la reserva; si ya
+ * había descontado stock (pagado, enviado o entregado) lo devuelve solo si `restock`. Devuelve
+ * las rutas de los comprobantes para borrar los archivos después de confirmar.
+ */
+export async function deleteOrder(id: number, restock: boolean) {
+  return getDb().transaction(async (tx) => {
+    const order = await lockOrder(tx, id);
+    if (order.status === "PENDING_PAYMENT") {
+      await releaseReservation(tx, id);
+    } else if (restock && (order.status === "PAID" || order.status === "SHIPPED" || order.status === "DELIVERED")) {
+      const needs = await itemNeeds(tx, id);
+      await lockVariants(tx, [...needs.keys()]);
+      for (const [variantId, qty] of needs) {
+        await tx.update(variants).set({ stock: sql`${variants.stock} + ${qty}` }).where(eq(variants.id, variantId));
+      }
+    }
+    const proofs = await tx.select({ path: paymentProofs.path }).from(paymentProofs).where(eq(paymentProofs.orderId, id));
+    // Productos, historial y comprobantes se borran en cascada.
+    await tx.delete(orders).where(eq(orders.id, id));
+    return { number: order.number, proofPaths: proofs.map((p) => p.path) };
+  });
+}
+
 /* ───────────── Listado para el panel ───────────── */
 
 export async function listOrdersAdmin({ status, q }: { status: OrderStatus | "ALL"; q: string }) {

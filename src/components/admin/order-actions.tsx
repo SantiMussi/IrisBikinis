@@ -46,7 +46,7 @@ export function OrderActions({
   status: OrderStatus;
   hasProofs: boolean;
   tracking: { number: string; url: string };
-  actions: { paid: Act; cancel: Act; ship: Act; deliver: Act };
+  actions: { paid: Act; cancel: Act; ship: Act; deliver: Act; remove: Act };
 }) {
   return (
     <div className="flex flex-col gap-6">
@@ -102,6 +102,30 @@ export function OrderActions({
           </div>
         </details>
       )}
+      {/* Para pedidos de prueba: lo borra del todo. */}
+      <details className="rounded-xl border border-linea p-4">
+        <summary className="cursor-pointer text-sm text-alerta">Eliminar pedido</summary>
+        <div className="mt-3">
+          <ActionForm
+            action={actions.remove}
+            confirm={{
+              title: "¿Eliminar este pedido?",
+              message: "Se borra del todo, con su historial y sus comprobantes. No se puede deshacer.",
+              confirmLabel: "Sí, eliminar",
+              cancelLabel: "No, dejarlo",
+            }}
+          >
+            <p className="text-sm text-marea-suave">Pensado para pedidos de prueba. Para uno real que no va, mejor cancelalo así queda el registro.</p>
+            {(status === "PAID" || status === "SHIPPED" || status === "DELIVERED") && (
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="restock" defaultChecked className="mt-1" />
+                <span>Devolver el stock (las prendas no salieron, era una prueba)</span>
+              </label>
+            )}
+            <SubmitButton pendingText="Eliminando…">Eliminar pedido</SubmitButton>
+          </ActionForm>
+        </div>
+      </details>
     </div>
   );
 }

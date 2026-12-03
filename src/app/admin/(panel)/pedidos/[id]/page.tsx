@@ -6,7 +6,7 @@ import { formatARS } from "@/lib/money";
 import { requireAdmin } from "@/server/auth/session";
 import { ORDER_STATUS_LABELS } from "@/server/db/enums";
 import { getOrderById } from "@/server/orders/service";
-import { cancelAction, deliverAction, markPaidAction, notesAction, shipAction } from "../actions";
+import { cancelAction, deleteAction, deliverAction, markPaidAction, notesAction, shipAction } from "../actions";
 import { TONES } from "../tones";
 import { ProofViewer } from "@/components/admin/proof-viewer";
 
@@ -138,6 +138,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 cancel: cancelAction.bind(null, order.id),
                 ship: shipAction.bind(null, order.id),
                 deliver: deliverAction.bind(null, order.id),
+                remove: deleteAction.bind(null, order.id),
               }}
             />
           </Card>

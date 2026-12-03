@@ -1,13 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { requireAdmin } from "@/server/auth/session";
 import { revalidateStore } from "@/server/catalog/admin";
+import { deleteStored } from "@/server/storage";
 import { sendOrderPaidEmail, sendOrderShippedEmail } from "@/server/orders/emails";
-import { cancelOrder, getOrderById, markOrderDelivered, markOrderPaid, markOrderShipped, OrderError, saveInternalNotes } from "@/server/orders/service";
+import { cancelOrder, deleteOrder, getOrderById, markOrderDelivered, markOrderPaid, markOrderShipped, OrderError, saveInternalNotes } from "@/server/orders/service";
 
 const idSchema = z.coerce.number().int().positive();
 
@@ -73,4 +75,23 @@ export async function deliverAction(id: number): Promise<ActionResult> {
 export async function notesAction(id: number, _prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const notes = String(fd.get("internalNotes") ?? "").trim().slice(0, 2000);
   return run(id, () => saveInternalNotes(id, notes), "Notas guardadas.");
+}
+
+/** Borra el pedido del todo (pedidos de prueba). Vuelve al listado. */
+export async function deleteAction(id: number, _prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const orderId = idSchema.parse(id);
+  const restock = fd.get("restock") === "on";
+  let proofPaths: string[] = [];
+  try {
+    ({ proofPaths } = await deleteOrder(orderId, restock));
+  } catch (err) {
+    if (err instanceof OrderError) return { error: err.message };
+    console.error("[orders]", err);
+    return { error: "No se pudo borrar. Probá de nuevo." };
+  }
+  after(() => Promise.allSettled(proofPaths.map((p) => deleteStored(p))));
+  revalidatePath("/admin/pedidos");
+  revalidateStore();
+  redirect("/admin/pedidos");
 }
