@@ -203,7 +203,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           </div>
           <Wave stroke="#3F94A6" height={18} className="opacity-50" />
           <p className="text-xs font-light text-marea-suave">
-            Guardá este link para volver a ver tu pedido. También te lo mandamos por mail.
+            Guardá este link para volver a ver tu pedido. También te lo mandamos por mail: si no lo encontrás, fijate en spam o promociones.
           </p>
           <Link href="/productos" className="ib-underline self-start text-sm">
             Seguir mirando
