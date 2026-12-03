@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { photoReady } from "@/lib/photo-transition";
 import type { ProductKind } from "@/server/db/enums";
 import { ProductPlaceholder } from "../art";
 
@@ -17,6 +18,10 @@ export function Gallery({ images, name, kind, seed }: { images: GalleryImage[]; 
   const [lightbox, setLightbox] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Avisa a la transición desde el catálogo que la foto principal ya está en pantalla.
+  useLayoutEffect(() => photoReady(rootRef.current), [images]);
 
   // Si cambian las fotos (por ejemplo, al elegir otro color), volver a la primera.
   const [lastImages, setLastImages] = useState(images);
@@ -38,7 +43,7 @@ export function Gallery({ images, name, kind, seed }: { images: GalleryImage[]; 
 
   if (!images.length) {
     return (
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[2px]">
+      <div ref={rootRef} data-vt-target className="relative aspect-[4/5] overflow-hidden rounded-[2px]">
         <ProductPlaceholder kind={kind} seed={seed} draw />
       </div>
     );
@@ -53,9 +58,9 @@ export function Gallery({ images, name, kind, seed }: { images: GalleryImage[]; 
   };
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row-reverse md:gap-4">
+    <div ref={rootRef} className="flex flex-col gap-3 md:flex-row-reverse md:gap-4">
       {/* Celular: carrusel deslizable */}
-      <div className="relative md:hidden">
+      <div data-vt-target className="relative md:hidden">
         <div
           ref={trackRef}
           onScroll={(e) => {
@@ -97,6 +102,7 @@ export function Gallery({ images, name, kind, seed }: { images: GalleryImage[]; 
           setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
         }}
         onMouseLeave={() => setZoom(null)}
+        data-vt-target
         className="relative hidden aspect-[4/5] flex-1 cursor-zoom-in overflow-hidden rounded-[2px] bg-arena md:block"
         aria-label="Ampliar foto"
       >

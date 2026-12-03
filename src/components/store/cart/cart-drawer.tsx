@@ -14,6 +14,7 @@ export function CartButton() {
     <button
       type="button"
       onClick={() => cart.open()}
+      data-cart-button
       aria-label={count ? `Abrir carrito, ${count} ${count === 1 ? "producto" : "productos"}` : "Abrir carrito"}
       className="relative grid size-11 place-items-center rounded-full transition hover:bg-arena"
     >

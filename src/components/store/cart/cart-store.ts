@@ -68,7 +68,7 @@ function set(next: Partial<State>, persist = true) {
 export const lineKey = (productId: number, parts: { variantId: number }[]) => `${productId}:${parts.map((p) => p.variantId).join("-")}`;
 
 export const cart = {
-  add(line: Omit<CartLine, "key" | "quantity">, quantity = 1) {
+  add(line: Omit<CartLine, "key" | "quantity">, quantity = 1, opts: { open?: boolean } = {}) {
     load();
     const key = lineKey(line.productId, line.parts);
     const cap = Math.min(line.maxQuantity, MAX_PER_LINE);
@@ -76,7 +76,7 @@ export const cart = {
     const lines = existing
       ? state.lines.map((l) => (l.key === key ? { ...l, ...line, quantity: Math.min(l.quantity + quantity, cap) } : l))
       : [...state.lines, { ...line, key, quantity: Math.min(quantity, cap) }];
-    set({ lines, open: true, lastAddedKey: key });
+    set({ lines, open: opts.open ?? true, lastAddedKey: key });
   },
   setQuantity(key: string, quantity: number) {
     const lines = state.lines

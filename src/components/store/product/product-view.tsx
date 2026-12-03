@@ -1,5 +1,6 @@
 "use client";
 
+import { flyToCart } from "../cart/fly";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatARS } from "@/lib/money";
 import type { PublicOption, PublicVariant, PurchasablePart } from "@/server/catalog/public";
@@ -205,8 +206,12 @@ export function ProductView({ product, images, parts: initialParts, sizeGuide, l
         }),
       },
       quantity,
+      { open: false },
     );
     setAdded(true);
+    // La foto vuela a la bolsita y recién ahí se abre el carrito.
+    const photo = Array.from(document.querySelectorAll("[data-vt-target]")).find((el) => el.getClientRects().length > 0) ?? null;
+    flyToCart(photo).then(() => cart.open());
   }
 
   const guideFor = sizeGuide && sizeGuide.rows.length ? () => guideRef.current?.showModal() : undefined;

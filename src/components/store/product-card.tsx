@@ -10,8 +10,8 @@ export function ProductCard({ product, priority = false, reveal = true }: { prod
   const [first, second] = product.images;
   const onSale = !product.soldOut && product.compareAtPrice != null && product.compareAtPrice > product.price;
   return (
-    <Link href={`/productos/${product.slug}`} className={`ib-card group flex flex-col gap-3 ${reveal ? "ib-reveal" : ""}`}>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-arena">
+    <Link href={`/productos/${product.slug}`} data-vt className={`ib-card group flex flex-col gap-3 ${reveal ? "ib-reveal" : ""}`}>
+      <div data-vt-photo className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-arena">
         {first ? (
           <>
             <Image src={`/media/${first.path}`} alt={first.alt || product.name} fill priority={priority} sizes={SIZES} className="ib-card-img object-cover" />
