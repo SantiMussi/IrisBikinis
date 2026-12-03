@@ -1,6 +1,5 @@
 import Image from "next/image";
-import { HeroPointer } from "@/components/store/hero-pointer";
-import { HeroScene, Scribble } from "@/components/store/hero-scene";
+import { HeroScene } from "@/components/store/hero-scene";
 import Link from "next/link";
 import { BottomArt, Bubbles, KindArt, StarfishArt, TopArt, Wave } from "@/components/store/art";
 import { ProductGrid } from "@/components/store/product-card";
@@ -22,17 +21,13 @@ const COLLECTION_TONES = [
 ];
 
 
-/** El último titular lleva la palabra final en itálica turquesa, como en el logo. */
+/** La palabra final del titular va en itálica turquesa, como en el logo. */
 function accentLast(text: string) {
   const i = text.trimEnd().lastIndexOf(" ");
   if (i < 0) return text;
   return (
     <>
-      {text.slice(0, i)}{" "}
-      <span className="relative inline-block whitespace-nowrap">
-        <span className="ib-write font-accent text-laguna italic">{text.slice(i + 1)}</span>
-        <Scribble />
-      </span>
+      {text.slice(0, i)} <span className="font-accent text-laguna-honda italic">{text.slice(i + 1)}</span>
     </>
   );
 }
@@ -68,20 +63,18 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
-      {/* ── Hero: playa vista desde arriba; el agua sigue en "Categorías" ── */}
-      <section id="ib-hero" className="ib-hero-fx relative isolate flex min-h-[clamp(660px,calc(100svh-96px),940px)] overflow-hidden">
-        <HeroPointer target="ib-hero" />
+      {/* ── Hero: atardecer de afiche; el mar sigue en "Colecciones" ── */}
+      <section className="ib-hero-fx relative isolate flex min-h-[clamp(640px,calc(100svh-96px),920px)] overflow-hidden">
         <HeroScene />
-        <div className={`${CONTAINER} relative z-10 flex w-full flex-col pt-[clamp(36px,9vh,110px)] ib-hero-pad`}>
-          <div className="flex max-w-[680px] flex-col gap-7">
-            <span className="label ib-in text-laguna-honda [animation-delay:.1s]">Temporada {new Date().getFullYear()}</span>
-            <h1 className="ib-rise font-display text-[clamp(48px,7vw,104px)] leading-[0.98] tracking-[-0.015em] text-balance">{accentLast(texts.heroTitle)}</h1>
-            {texts.heroSubtitle && <p className="ib-in max-w-[440px] text-lg leading-relaxed font-light [animation-delay:.55s]">{texts.heroSubtitle}</p>}
-            <div className="ib-in flex flex-wrap gap-3.5 [animation-delay:.7s]">
-              <Link href="/productos" className="ib-btn ib-shine label flex items-center gap-3 rounded-full bg-laguna-honda px-7.5 py-4.5 text-espuma hover:bg-marea">
+        <div className={`${CONTAINER} ib-hero-pad flex w-full flex-col justify-center pt-[clamp(40px,8vh,100px)]`}>
+          <div className="flex max-w-[620px] flex-col gap-6">
+            <h1 className="ib-rise font-display text-[clamp(46px,6.6vw,96px)] leading-[0.98] tracking-[-0.015em] text-balance">{accentLast(texts.heroTitle)}</h1>
+            {texts.heroSubtitle && <p className="ib-in max-w-[420px] text-lg leading-relaxed font-light [animation-delay:.5s]">{texts.heroSubtitle}</p>}
+            <div className="ib-in mt-2 flex flex-wrap items-center gap-x-8 gap-y-4 [animation-delay:.65s]">
+              <Link href="/productos" className="ib-btn label flex items-center gap-3 rounded-full bg-marea px-7.5 py-4.5 text-espuma hover:bg-laguna-honda">
                 Ver colección <span className="ib-arrow">→</span>
               </Link>
-              <Link href="/productos?tipo=SET" className="ib-btn label rounded-full border border-marea bg-espuma/70 px-7.5 py-4.5 backdrop-blur-sm hover:bg-marea hover:text-espuma">
+              <Link href="/productos?tipo=SET" className="ib-underline label">
                 Armá tu conjunto
               </Link>
             </div>
