@@ -289,3 +289,11 @@ html.ib-vt [data-vt-target]:not([data-vt-old]) { view-transition-name: ib-photo;
 /* La palabra acusa el golpe, apenas */
 @keyframes ib-word-nudge { 0%, 87% { translate: 0 0; } 90% { translate: -0.004em 0; } 97%, 100% { translate: 0 0; } }
 @media (min-width: 1024px) { .ib-ball-path { width: 0.17em; } }
+
+/* Easter egg: la pelota se puede agarrar y tirar (BallToy mueve --bx, --by y --br) */
+.ib-ball-play { display: block; transform: translate(var(--bx, 0px), var(--by, 0px)) rotate(var(--br, 0deg)); }
+.ib-ball { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+[data-ball-grab], [data-ball-grab] .ib-ball { cursor: grabbing; }
+/* Mientras se juega, sin el vaivén de reposo (si no, la pelota tironea sola) */
+[data-ball-play] .ib-ball-bob, [data-ball-play] .ib-ball-path { animation-play-state: paused; }
+.ib-drop { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #f4faf9; pointer-events: none; }

@@ -55,8 +55,9 @@ export default async function HomePage() {
       {/* ── Hero: "Iris" gigante con la mitad bajo el agua; el agua sigue en "Colecciones" ── */}
       <section id="ib-hero" className="ib-hero-fx relative isolate flex lg:min-h-[clamp(620px,calc(100svh-96px),920px)] overflow-hidden">
         <HeroScene />
-        <div className={`${CONTAINER} ib-hero-pad flex w-full flex-col pt-10 lg:items-end lg:pt-[clamp(32px,7vh,96px)]`}>
-          <div className="flex max-w-[460px] flex-col gap-5 lg:w-[30%] lg:min-w-[340px]">
+        {/* El contenedor deja pasar los clics (la pelota se puede agarrar); el texto los recibe */}
+        <div className={`${CONTAINER} ib-hero-pad pointer-events-none flex w-full flex-col pt-10 lg:items-end lg:pt-[clamp(32px,7vh,96px)]`}>
+          <div className="pointer-events-auto flex max-w-[460px] flex-col gap-5 lg:w-[30%] lg:min-w-[340px]">
             <h1 className="ib-rise font-display text-[clamp(34px,3.4vw,52px)] leading-[1.02] tracking-[-0.01em] text-balance">{texts.heroTitle}</h1>
             {texts.heroSubtitle && <p className="ib-in text-lg leading-relaxed font-light [animation-delay:.5s]">{texts.heroSubtitle}</p>}
             <Link href="/productos" className="ib-in ib-underline label mt-1 self-start [animation-delay:.65s]">

@@ -9,7 +9,10 @@
  * suave contra la "s"; después se queda flotando ahí. Va adentro de la palabra (en las dos
  * capas, así también se hunde a medias) y se mide en em: siempre llega justo a la "s".
  * Encima, reflejos que titilan en el agua y una textura de papel impreso.
+ * Easter egg: la pelota se puede agarrar, tirar o tocar para que salte (ver BallToy).
  */
+
+import { BallToy } from "./ball-toy";
 
 /** Rayitas de luz en el agua: [izquierda %, arriba %, ancho, demora]. */
 const GLINTS: [number, number, string, string][] = [
@@ -28,8 +31,10 @@ const GLINTS: [number, number, string, string][] = [
 function Ball() {
   return (
     <span className="ib-ball-path">
-      <span className="ib-ball-bob">
-        <span className="ib-ball" />
+      <span className="ib-ball-play">
+        <span className="ib-ball-bob">
+          <span className="ib-ball" />
+        </span>
       </span>
     </span>
   );
@@ -64,6 +69,7 @@ export function HeroScene() {
         </span>
       </div>
       <div className="ib-grain" />
+      <BallToy />
     </div>
   );
 }
