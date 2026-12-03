@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // El link del pedido lleva un token: que no viaje como referer a otros sitios.
       { source: "/pedido/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      // Los comprobantes se ven dentro del detalle del pedido, en el panel.
+      { source: "/admin/comprobantes/:path*", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
     ];
   },
 };

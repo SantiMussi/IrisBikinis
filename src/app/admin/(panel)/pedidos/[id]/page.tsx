@@ -8,6 +8,7 @@ import { ORDER_STATUS_LABELS } from "@/server/db/enums";
 import { getOrderById } from "@/server/orders/service";
 import { cancelAction, deliverAction, markPaidAction, notesAction, shipAction } from "../actions";
 import { TONES } from "../tones";
+import { ProofViewer } from "@/components/admin/proof-viewer";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -65,16 +66,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
           <Card title="Comprobantes">
             {proofs.length ? (
-              <ul className="flex flex-col gap-2 text-sm">
-                {proofs.map((p) => (
-                  <li key={p.id}>
-                    <a href={`/admin/comprobantes/${p.id}`} target="_blank" rel="noopener" className="underline underline-offset-4">
-                      {p.originalName}
-                    </a>{" "}
-                    <span className="text-marea-suave">· {dt.format(p.createdAt)}</span>
-                  </li>
-                ))}
-              </ul>
+              <ProofViewer proofs={proofs.map((p) => ({ id: p.id, name: p.originalName, mime: p.mime, date: dt.format(p.createdAt) }))} />
             ) : (
               <p className="text-sm text-marea-suave">Todavía no subió comprobante. Puede que te lo mande por WhatsApp.</p>
             )}

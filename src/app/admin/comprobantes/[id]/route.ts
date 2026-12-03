@@ -20,7 +20,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       "Content-Disposition": `inline; filename="comprobante-${proof.orderId}-${proof.id}.${proof.path.split(".").pop()}"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+      // Se puede mostrar dentro del panel (mismo sitio). El visor de PDF del navegador
+      // no funciona con sandbox ni con object-src 'none', así que al PDF solo se le limita el marco.
+      "Content-Security-Policy":
+        proof.mime === "application/pdf"
+          ? "frame-ancestors 'self'"
+          : "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'self'",
     },
   });
 }
