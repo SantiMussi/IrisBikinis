@@ -4,7 +4,7 @@
  * el script corre antes del primer pintado y la marca para saltear si ya se vio.
  * Para verlo de nuevo: agregar ?splash=1 a la dirección.
  */
-const SKIP_SCRIPT = `try{var s=document.getElementById("ib-splash");var f=/[?&]splash=1/.test(location.search);if(!f&&sessionStorage.getItem("ib-splash")||matchMedia("(prefers-reduced-motion: reduce)").matches){s.setAttribute("data-skip","")}else{sessionStorage.setItem("ib-splash","1");document.documentElement.style.overflow="hidden";setTimeout(function(){document.documentElement.style.overflow=""},2600)}s.addEventListener("click",function(){s.setAttribute("data-skip","");document.documentElement.style.overflow=""})}catch(e){}`;
+const SKIP_SCRIPT = `try{var s=document.getElementById("ib-splash");var f=/[?&]splash=1/.test(location.search);if(!f&&sessionStorage.getItem("ib-splash")){s.setAttribute("data-skip","")}else{sessionStorage.setItem("ib-splash","1");document.documentElement.style.overflow="hidden";setTimeout(function(){document.documentElement.style.overflow=""},2600)}s.addEventListener("click",function(){s.setAttribute("data-skip","");document.documentElement.style.overflow=""})}catch(e){}`;
 
 function wavePath(height: number) {
   const mid = height / 2;
