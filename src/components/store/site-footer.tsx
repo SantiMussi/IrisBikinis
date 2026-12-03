@@ -24,6 +24,9 @@ export async function SiteFooter() {
             <Link href="/contacto" className={pill}>
               Contacto
             </Link>
+            <Link href="/seguimiento" className="ib-underline mt-1 text-sm font-light">
+              Seguí tu pedido
+            </Link>
           </div>
         </div>
         <Wave stroke="#9DC3CB" height={24} className="opacity-50" />

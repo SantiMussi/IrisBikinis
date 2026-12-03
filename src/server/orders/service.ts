@@ -401,6 +401,16 @@ export async function saveInternalNotes(id: number, notes: string) {
   await getDb().update(orders).set({ internalNotes: notes || null }).where(eq(orders.id, id));
 }
 
+/** Últimos pedidos de un mail, para mandarle sus links (la página de seguimiento nunca los muestra). */
+export async function listOrdersByEmail(email: string, limit = 10) {
+  return getDb()
+    .select({ number: orders.number, accessToken: orders.accessToken, status: orders.status, total: orders.total, createdAt: orders.createdAt })
+    .from(orders)
+    .where(eq(orders.email, email))
+    .orderBy(desc(orders.createdAt))
+    .limit(limit);
+}
+
 /* ───────────── Listado para el panel ───────────── */
 
 export async function listOrdersAdmin({ status, q }: { status: OrderStatus | "ALL"; q: string }) {

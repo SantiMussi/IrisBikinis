@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import { prepareImage } from "@/lib/client-image";
 
@@ -28,6 +28,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
 
 export function ProofUpload({ action }: { action: (prev: ActionResult, fd: FormData) => Promise<ActionResult> }) {
   const [name, setName] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   const [state, formAction, pending] = useActionState(async (prev: ActionResult, fd: FormData) => {
     const file = fd.get("proof");
     // Las fotos del celular se achican antes de subir; los PDF van tal cual.
@@ -60,14 +61,16 @@ export function ProofUpload({ action }: { action: (prev: ActionResult, fd: FormD
           <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
         </svg>
         <span>{name || "Elegí la captura o el PDF del comprobante"}</span>
-        <input type="file" name="proof" accept="image/*,application/pdf" required className="sr-only" onChange={(e) => setName(e.target.files?.[0]?.name ?? "")} />
+        <input ref={input} type="file" name="proof" accept="image/*,application/pdf" required className="sr-only" onChange={(e) => setName(e.target.files?.[0]?.name ?? "")} />
       </label>
+      {/* Nunca queda trabado: sin archivo elegido, el botón abre para elegirlo. */}
       <button
-        type="submit"
-        disabled={pending || !name}
+        type={name ? "submit" : "button"}
+        onClick={name ? undefined : () => input.current?.click()}
+        disabled={pending}
         className="ib-btn label h-13 rounded-full bg-laguna-honda text-espuma hover:bg-marea disabled:opacity-50"
       >
-        {pending ? "Subiendo…" : "Enviar comprobante"}
+        {pending ? "Subiendo…" : name ? "Enviar comprobante" : "Elegir comprobante"}
       </button>
       {state.error && (
         <p role="alert" className="text-sm text-alerta">

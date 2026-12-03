@@ -4,48 +4,24 @@ import { env } from "@/server/env";
 import { sendMail } from "@/server/mail";
 import { notifyOwnerWhatsapp } from "@/server/notify/whatsapp";
 import { storeSettings } from "@/server/store-settings";
+import { box, button, C, esc, itemsTable, label, ordersList, p, rows, SERIF, shell, type LookupOrder } from "./email-template";
 import type { OrderFull } from "./service";
-
-const esc = (s: string | null | undefined) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const dateAR = (d: Date) =>
   new Intl.DateTimeFormat("es-AR", { dateStyle: "full", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }).format(d);
 
+const base = () => env().APP_URL.replace(/\/$/, "");
+
 export function orderUrl(order: { number: string; accessToken: string }) {
-  return `${env().APP_URL.replace(/\/$/, "")}/pedido/${order.number}?t=${order.accessToken}`;
+  return `${base()}/pedido/${order.number}?t=${order.accessToken}`;
 }
 
 export function waNumber(contactWa: string, proofWa: string) {
   return (proofWa || contactWa).replace(/\D/g, "");
 }
 
-function layout(title: string, body: string) {
-  return `<!doctype html><html lang="es"><body style="margin:0;background:#F4FAF9;color:#1C3D63;font-family:Helvetica,Arial,sans-serif">
-<div style="max-width:560px;margin:0 auto;padding:32px 20px">
-<p style="font-family:Georgia,serif;font-size:28px;letter-spacing:.08em;color:#3F94A6;margin:0 0 24px">IRIS</p>
-<h1 style="font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0 0 16px">${esc(title)}</h1>
-${body}
-<p style="font-size:12px;color:#4A6380;margin-top:40px">Iris Bikinis · Bikinis para tus días de playa</p>
-</div></body></html>`;
-}
-
-function itemsTable({ order, items }: OrderFull) {
-  const rows = items
-    .filter((i) => i.parentId == null)
-    .map(
-      (i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #DCE6E4">${esc(i.name)} × ${i.quantity}<br><span style="font-size:13px;color:#4A6380">${esc(i.optionsLabel)}</span></td>
-<td style="padding:8px 0;border-bottom:1px solid #DCE6E4;text-align:right;white-space:nowrap">${formatARS(i.lineTotal)}</td></tr>`,
-    )
-    .join("");
-  return `<table style="width:100%;border-collapse:collapse;font-size:15px">${rows}
-<tr><td style="padding:8px 0">Envío${order.shippingZone ? ` (${esc(order.shippingZone)})` : order.shippingMethod === "PICKUP" ? " (retiro)" : ""}</td><td style="text-align:right">${order.shippingCost ? formatARS(order.shippingCost) : "Sin cargo"}</td></tr>
-<tr><td style="padding:8px 0;font-weight:bold">Total</td><td style="text-align:right;font-weight:bold">${formatARS(order.total)}</td></tr></table>`;
-}
-
-function button(href: string, label: string) {
-  return `<p style="margin:28px 0"><a href="${esc(href)}" style="background:#2B6F7E;color:#F4FAF9;padding:14px 26px;border-radius:999px;text-decoration:none;font-size:14px;letter-spacing:.08em">${esc(label)}</a></p>`;
-}
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
+const NOTE = "Te llega este mail porque hiciste un pedido en Iris Bikinis.";
 
 /** A la clienta: pedido recibido, con los datos para transferir. */
 export async function sendOrderCreatedEmail(full: OrderFull) {
@@ -53,28 +29,39 @@ export async function sendOrderCreatedEmail(full: OrderFull) {
   const [bank, contact] = await Promise.all([storeSettings("bank"), storeSettings("contact")]);
   const url = orderUrl(order);
   const wa = waNumber(contact.whatsapp, bank.proofWhatsapp);
-  const bankRows = [
-    ["Titular", bank.holder],
-    ["Banco", bank.bank],
-    ["CBU/CVU", bank.cbu],
-    ["Alias", bank.alias],
-    ["CUIT", bank.cuit],
-    ["Monto", formatARS(order.total)],
-    ["Concepto", order.number],
-  ].filter(([, v]) => v);
-  const html = layout(
-    `¡Gracias, ${order.customerName.split(" ")[0]}! Recibimos tu pedido ${order.number}`,
-    `<p style="font-size:15px;line-height:1.6">Te reservamos los productos hasta el <strong>${esc(order.expiresAt ? dateAR(order.expiresAt) : "")}</strong>. Para confirmarlo, transferí el total y mandanos el comprobante.</p>
-<div style="background:#F1ECE0;border-radius:12px;padding:18px 20px;margin:20px 0;font-size:15px;line-height:1.9">
-${bankRows.map(([k, v]) => `<div><span style="color:#4A6380">${k}:</span> <strong>${esc(v)}</strong></div>`).join("")}
-${bank.extraInstructions ? `<p style="margin:10px 0 0;font-size:14px">${esc(bank.extraInstructions)}</p>` : ""}
-</div>
+  const bankRows = (
+    [
+      ["Alias", bank.alias],
+      ["CBU / CVU", bank.cbu],
+      ["Titular", bank.holder],
+      ["Banco", bank.bank],
+      ["CUIT", bank.cuit],
+      ["Concepto", order.number],
+    ] as [string, string][]
+  ).filter(([, v]) => v);
+  const html = shell({
+    base: base(),
+    instagram: contact.instagram,
+    kicker: `Pedido ${order.number}`,
+    title: `¡Gracias, ${firstName(order.customerName)}! Recibimos tu pedido`,
+    preheader: `Transferí ${formatARS(order.total)} y mandanos el comprobante para confirmarlo.`,
+    signoff: true,
+    note: NOTE,
+    body: `${p(
+      `Te reservamos todo hasta el <strong>${esc(order.expiresAt ? dateAR(order.expiresAt) : "")}</strong>. Para confirmarlo, transferí el total y mandanos el comprobante.`,
+    )}
+${box(
+  `${label("Datos para transferir")}
+<div style="margin:0 0 12px;font-family:${SERIF};font-size:30px;line-height:1.1;color:${C.marea}">${formatARS(order.total)}</div>
+${rows(bankRows)}
+${bank.extraInstructions ? `<p style="margin:12px 0 0;font-size:14px;color:${C.suave}">${esc(bank.extraInstructions)}</p>` : ""}`,
+)}
 ${button(url, "Subir el comprobante")}
-${wa ? `<p style="font-size:14px">También podés mandarlo por WhatsApp al <a href="https://wa.me/${wa}" style="color:#2B6F7E">+${wa}</a> con tu número de pedido.</p>` : ""}
+${wa ? p(`O mandalo por WhatsApp al <a href="https://wa.me/${wa}" style="color:${C.honda}">+${wa}</a> con tu número de pedido.`, `font-size:14px;color:${C.suave}`) : ""}
 ${itemsTable(full)}`,
-  );
+  });
   const text = [
-    `Recibimos tu pedido ${order.number}. Total: ${formatARS(order.total)}.`,
+    `¡Gracias! Recibimos tu pedido ${order.number}. Total: ${formatARS(order.total)}.`,
     `Transferí a: ${bankRows.map(([k, v]) => `${k}: ${v}`).join(" | ")}`,
     `Subí el comprobante acá: ${url}`,
   ].join("\n");
@@ -85,21 +72,94 @@ ${itemsTable(full)}`,
 export async function sendOrderPaidEmail(full: OrderFull) {
   const { order } = full;
   const [shipping, contact] = await Promise.all([storeSettings("shipping"), storeSettings("contact")]);
-  const next =
-    order.shippingMethod === "PICKUP"
-      ? `Te esperamos para retirarlo en ${esc(shipping.pickupAddress)}.${shipping.pickupInstructions ? ` ${esc(shipping.pickupInstructions)}` : ""}`
-      : "Lo preparamos y te avisamos cuando salga, con el número de seguimiento.";
-  const html = layout(
-    `¡Pago confirmado! Pedido ${order.number}`,
-    `<p style="font-size:15px;line-height:1.6">Ya recibimos tu transferencia. ${next}</p>${button(orderUrl(order), "Ver mi pedido")}${itemsTable(full)}`,
-  );
+  const pickup = order.shippingMethod === "PICKUP";
+  const next = pickup
+    ? box(
+        `${label("Retiro")}<div style="font-family:${SERIF};font-size:18px">${esc(shipping.pickupAddress)}</div>${
+          shipping.pickupInstructions ? `<p style="margin:8px 0 0;font-size:14px;color:${C.suave}">${esc(shipping.pickupInstructions)}</p>` : ""
+        }`,
+        "agua",
+      )
+    : p("Ya lo estamos preparando. Cuando salga te mandamos otro mail con el número de seguimiento.");
+  const html = shell({
+    base: base(),
+    instagram: contact.instagram,
+    kicker: `Pedido ${order.number}`,
+    title: "¡Pago confirmado!",
+    preheader: pickup ? "Ya podés pasar a retirarlo." : "Ya estamos preparando tu pedido.",
+    signoff: true,
+    note: NOTE,
+    body: `${p(`Recibimos tu transferencia, ${esc(firstName(order.customerName))}. ¡Gracias!${pickup ? " Te esperamos para retirarlo:" : ""}`)}
+${next}
+${button(orderUrl(order), "Ver mi pedido")}
+${itemsTable(full)}`,
+  });
+  const text = pickup
+    ? `Confirmamos el pago de tu pedido ${order.number}. Te esperamos para retirarlo en ${shipping.pickupAddress}. ${shipping.pickupInstructions}`
+    : `Confirmamos el pago de tu pedido ${order.number}. Lo preparamos y te avisamos cuando salga.`;
   return sendMail({
     to: order.email,
     subject: `Pago confirmado · pedido ${order.number}`,
     html,
-    text: `Confirmamos el pago de tu pedido ${order.number}. ${next.replace(/<[^>]+>/g, "")}\n${orderUrl(order)}`,
+    text: `${text.trim()}\n${orderUrl(order)}`,
     replyTo: contact.email || undefined,
   });
+}
+
+/** A la clienta: el pedido salió, con el seguimiento. */
+export async function sendOrderShippedEmail(full: OrderFull) {
+  const { order } = full;
+  const contact = await storeSettings("contact");
+  const url = orderUrl(order);
+  const tracking = order.trackingNumber
+    ? box(
+        `${label("Número de seguimiento")}
+<div style="font-family:${SERIF};font-size:24px;letter-spacing:1px;color:${C.marea};word-break:break-all">${esc(order.trackingNumber)}</div>`,
+        "agua",
+      )
+    : "";
+  const html = shell({
+    base: base(),
+    instagram: contact.instagram,
+    kicker: `Pedido ${order.number}`,
+    title: "¡Tu pedido está en camino!",
+    preheader: order.trackingNumber ? `Seguimiento: ${order.trackingNumber}` : "Ya salió tu pedido.",
+    signoff: true,
+    note: NOTE,
+    body: `${p(`${esc(firstName(order.customerName))}, tu pedido ya salió${order.city ? ` para ${esc(order.city)}` : ""}. Pronto lo tenés con vos.`)}
+${tracking}
+${order.trackingUrl ? `${button(order.trackingUrl, "Seguir el envío")}${p(`<a href="${esc(url)}" style="color:${C.honda}">Ver mi pedido</a>`, "font-size:14px")}` : button(url, "Ver mi pedido")}
+${itemsTable(full)}`,
+  });
+  const text = [
+    `Tu pedido ${order.number} está en camino.`,
+    order.trackingNumber ? `Seguimiento: ${order.trackingNumber}` : "",
+    order.trackingUrl ?? "",
+    `Tu pedido: ${url}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return sendMail({ to: order.email, subject: `Tu pedido ${order.number} está en camino`, html, text, replyTo: contact.email || undefined });
+}
+
+/** A la clienta que pidió ver sus pedidos: la lista, cada uno con su link privado. */
+export async function sendOrdersLookupEmail(email: string, list: (Omit<LookupOrder, "url"> & { accessToken: string })[]) {
+  const contact = await storeSettings("contact");
+  const withUrl = list.map((o) => ({ ...o, url: orderUrl(o) }));
+  const many = withUrl.length > 1;
+  const html = shell({
+    base: base(),
+    instagram: contact.instagram,
+    kicker: "Seguí tu pedido",
+    title: many ? "Tus pedidos" : "Tu pedido",
+    preheader: many ? `Tenés ${withUrl.length} pedidos con este mail.` : `Pedido ${withUrl[0]?.number ?? ""}`,
+    signoff: true,
+    note: "Si no pediste este mail, podés ignorarlo: solo quien tiene este mail puede ver los pedidos.",
+    body: `${p(many ? "Estos son los pedidos que hiciste con este mail. Tocá cualquiera para ver cómo va:" : "Este es el pedido que hiciste con este mail. Tocalo para ver cómo va:")}
+${ordersList(withUrl)}`,
+  });
+  const text = ["Tus pedidos en Iris Bikinis:", ...withUrl.map((o) => `${o.number}: ${o.url}`)].join("\n");
+  return sendMail({ to: email, subject: many ? "Tus pedidos en Iris Bikinis" : `Tu pedido ${withUrl[0]?.number ?? ""}`, html, text, replyTo: contact.email || undefined });
 }
 
 /** A la dueña: aviso de pedido nuevo o de comprobante subido, por WhatsApp y por mail a la vez. */
@@ -111,11 +171,22 @@ async function notifyOwnerByMail(full: OrderFull, what: "nuevo" | "comprobante")
   const contact = await storeSettings("contact");
   if (!contact.email) return false;
   const { order } = full;
-  const admin = `${env().APP_URL.replace(/\/$/, "")}/admin/pedidos/${order.id}`;
-  const title = what === "nuevo" ? `Pedido nuevo ${order.number} · ${formatARS(order.total)}` : `Comprobante recibido · ${order.number}`;
-  const html = layout(
+  const admin = `${base()}/admin/pedidos/${order.id}`;
+  const title = what === "nuevo" ? `Pedido nuevo · ${formatARS(order.total)}` : "Llegó un comprobante";
+  const html = shell({
+    base: base(),
+    kicker: `Pedido ${order.number}`,
     title,
-    `<p style="font-size:15px">${esc(order.customerName)} · ${esc(order.email)} · ${esc(order.phone)}</p>${button(admin, "Ver en el panel")}${itemsTable(full)}`,
-  );
-  return sendMail({ to: contact.email, subject: title, html, text: `${title}\n${admin}`, replyTo: order.email });
+    preheader: `${order.customerName} · ${formatARS(order.total)}`,
+    body: `${box(rows([
+      ["Clienta", order.customerName],
+      ["Mail", order.email],
+      ["Teléfono", order.phone],
+      ["Entrega", order.shippingMethod === "PICKUP" ? "Retiro" : [order.city, order.province].filter(Boolean).join(", ") || "Envío"],
+    ]))}
+${button(admin, "Ver en el panel")}
+${itemsTable(full)}`,
+  });
+  const subject = what === "nuevo" ? `Pedido nuevo ${order.number} · ${formatARS(order.total)}` : `Comprobante recibido · ${order.number}`;
+  return sendMail({ to: contact.email, subject, html, text: `${subject}\n${admin}`, replyTo: order.email });
 }

@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { requireAdmin } from "@/server/auth/session";
 import { revalidateStore } from "@/server/catalog/admin";
-import { sendOrderPaidEmail } from "@/server/orders/emails";
+import { sendOrderPaidEmail, sendOrderShippedEmail } from "@/server/orders/emails";
 import { cancelOrder, getOrderById, markOrderDelivered, markOrderPaid, markOrderShipped, OrderError, saveInternalNotes } from "@/server/orders/service";
 
 const idSchema = z.coerce.number().int().positive();
@@ -47,7 +47,23 @@ export async function shipAction(id: number, _prev: ActionResult, fd: FormData):
   const number = String(fd.get("trackingNumber") ?? "").trim().slice(0, 80);
   const url = String(fd.get("trackingUrl") ?? "").trim().slice(0, 255);
   if (url && !/^https?:\/\//.test(url)) return { error: "El link de seguimiento tiene que empezar con https://" };
-  return run(id, (actor) => markOrderShipped(id, actor, { number, url }), "Marcado como enviado.");
+  let before: { status: string; trackingNumber: string | null; trackingUrl: string | null } | undefined;
+  const res = await run(
+    id,
+    async (actor) => {
+      before = await markOrderShipped(id, actor, { number, url });
+    },
+    "Marcado como enviado.",
+  );
+  // Mail a la clienta cuando sale, y de nuevo solo si después se carga o cambia el seguimiento.
+  const changed = before && (before.status !== "SHIPPED" || ((number || url) && (before.trackingNumber !== (number || null) || before.trackingUrl !== (url || null))));
+  if (res.ok && changed) {
+    after(async () => {
+      const full = await getOrderById(id);
+      if (full) await sendOrderShippedEmail(full);
+    });
+  }
+  return res;
 }
 
 export async function deliverAction(id: number): Promise<ActionResult> {
