@@ -229,6 +229,11 @@ html.ib-vt [data-vt-target]:not([data-vt-old]) { view-transition-name: ib-photo;
 }
 .ib-above { position: absolute; inset: 0; clip-path: inset(0 0 var(--water) 0); }
 .ib-below { position: absolute; inset: 0; clip-path: inset(calc(100% - var(--water)) 0 0 0); color: #9dc3cb; filter: url(#ib-wobble); }
+/* Lo sumergido se pierde en lo hondo: se desvanece antes de llegar a "Colecciones", sin borde */
+.ib-below, .ib-splash-layer {
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 calc(var(--water, 0px) * 0.9));
+  mask-image: linear-gradient(to top, transparent, #000 calc(var(--water, 0px) * 0.9));
+}
 .ib-water { position: absolute; inset-inline: 0; bottom: 0; height: var(--water); background: linear-gradient(#3f94a6, #2b6f7e); }
 /* La superficie: una línea de espuma */
 .ib-water::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: #f4faf9; }
@@ -240,6 +245,9 @@ html.ib-vt [data-vt-target]:not([data-vt-old]) { view-transition-name: ib-photo;
 /* Textura de papel impreso sobre todo el hero */
 .ib-grain {
   position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.45;
+  /* La textura se esfuma en el agua: "Colecciones" arranca liso */
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 calc(var(--water) * 1.4));
+  mask-image: linear-gradient(to top, transparent, #000 calc(var(--water) * 1.4));
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .33 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 

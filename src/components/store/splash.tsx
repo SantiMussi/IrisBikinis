@@ -24,7 +24,7 @@ function start(){
     if(wr.top>0&&wr.top<vh){
       top=wr.top;waterH=wr.height;bot=Math.max(0,vh-wr.bottom);
       var sec=hero.getBoundingClientRect(),r=hw.getBoundingClientRect(),cs=getComputedStyle(hw);
-      layer.style.cssText="left:"+sec.left+"px;top:"+sec.top+"px;width:"+sec.width+"px;height:"+sec.height+"px";
+      layer.style.cssText="left:"+sec.left+"px;top:"+sec.top+"px;width:"+sec.width+"px;height:"+sec.height+"px;--water:"+waterH+"px";
       word.style.cssText="left:"+(r.left-sec.left)+"px;top:"+(r.top-sec.top)+"px;font-size:"+cs.fontSize+";transform:none";
     }
   }
